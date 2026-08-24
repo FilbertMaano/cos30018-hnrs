@@ -1,0 +1,18 @@
+{
+    "sourceFile": "src/preprocessing/basic_test.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1787577721763,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1787577721763,
+            "name": "Commit-0",
+            "content": "import cv2\r\nimport numpy as np\r\n\r\n\r\ndef preprocess_basic(image):\r\n    \"\"\"\r\n    Basic preprocessing pipeline: grayscale -> resize to 28x28 -> normalize.\r\n\r\n    Args:\r\n        image: input image as a numpy array (can be color or grayscale,\r\n               any size). This is what cv2.imread() gives you.\r\n\r\n    Returns:\r\n        A 28x28 numpy array of float32 values in range [0, 1].\r\n    \"\"\"\r\n    # 1. Grayscale (only convert if it's a color image)\r\n    if len(image.shape) == 3:\r\n        image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)\r\n\r\n    # 2. Resize to 28x28 (MNIST's format)\r\n    image = cv2.resize(image, (28, 28), interpolation=cv2.INTER_AREA)\r\n\r\n    # 3. Normalize pixel values from [0,255] to [0,1]\r\n    image = image.astype(np.float32) / 255.0\r\n\r\n    return image"
+        }
+    ]
+}
