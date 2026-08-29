@@ -18,3 +18,13 @@ download it now:
 ```bash
 python dataset.py
 ```
+
+## Training a model
+
+```bash
+python train.py --model baseline
+python train.py --model lenet
+```
+
+You can also set `--epochs`, `--lr` and `--batch-size`. The best weights are
+saved to `checkpoints/`.

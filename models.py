@@ -47,3 +47,9 @@ class LeNet5(nn.Module):
 
     def forward(self, x):
         return self.classifier(self.features(x))
+
+
+MODELS = {
+    "baseline": BaselineMLP,
+    "lenet": LeNet5,
+}
