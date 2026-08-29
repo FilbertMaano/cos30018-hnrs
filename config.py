@@ -1,6 +1,7 @@
 import os
 
 DATA_DIR = "data"
+IMAGE_SIZE = 28
 
 DEFAULT_BATCH_SIZE = 64
 RANDOM_SEED = 42
