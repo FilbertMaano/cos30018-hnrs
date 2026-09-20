@@ -1,0 +1,22 @@
+{
+    "sourceFile": "src/preprocessing/test_binarize.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 1,
+            "patches": [
+                {
+                    "date": 1789881946418,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1789883948029,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,10 +1,13 @@\n import os\r\n import cv2\r\n import matplotlib.pyplot as plt\r\n+from techniques import to_gray, threshold_fixed, threshold_otsu\r\n \r\n script_dir = os.path.dirname(os.path.abspath(__file__))\r\n folder = os.path.join(script_dir, \"real_images\")\r\n+out_folder = os.path.join(script_dir, \"results\", \"binarization\")\r\n+os.makedirs(out_folder, exist_ok=True)\r\n \r\n for filename in sorted(os.listdir(folder)):\r\n     if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n         continue\r\n@@ -13,24 +16,15 @@\n     if img is None:\r\n         print(f\"Could not read {filename}\")\r\n         continue\r\n \r\n-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\r\n-    blur = cv2.GaussianBlur(gray, (5, 5), 0)\r\n-\r\n-    # THRESH_BINARY_INV makes the dark digit white on a black background (MNIST style)\r\n-    _, fixed = cv2.threshold(blur, 127, 255, cv2.THRESH_BINARY_INV)\r\n-    otsu_value, otsu = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n-\r\n-    print(f\"{filename}: Otsu chose threshold = {otsu_value:.0f}\")\r\n-\r\n     fig, axes = plt.subplots(1, 3, figsize=(9, 3))\r\n-    axes[0].imshow(gray, cmap='gray')\r\n-    axes[0].set_title(filename)\r\n-    axes[1].imshow(fixed, cmap='gray')\r\n-    axes[1].set_title(\"Fixed (127)\")\r\n-    axes[2].imshow(otsu, cmap='gray')\r\n-    axes[2].set_title(\"Otsu\")\r\n+    axes[0].imshow(to_gray(img), cmap='gray'); axes[0].set_title(filename)\r\n+    axes[1].imshow(threshold_fixed(img), cmap='gray'); axes[1].set_title(\"Fixed (127)\")\r\n+    axes[2].imshow(threshold_otsu(img), cmap='gray'); axes[2].set_title(\"Otsu\")\r\n     for ax in axes:\r\n\\ No newline at end of file\n         ax.axis('off')\r\n     plt.tight_layout()\r\n-    plt.show()\n+    fig.savefig(os.path.join(out_folder, f\"compare_{os.path.splitext(filename)[0]}.png\"), dpi=150)\r\n+    plt.close(fig)\r\n+\r\n+print(\"Saved to\", out_folder)\n\\ No newline at end of file\n"
+                }
+            ],
+            "date": 1789881946417,
+            "name": "Commit-0",
+            "content": "import os\r\nimport cv2\r\nimport matplotlib.pyplot as plt\r\n\r\nscript_dir = os.path.dirname(os.path.abspath(__file__))\r\nfolder = os.path.join(script_dir, \"real_images\")\r\n\r\nfor filename in sorted(os.listdir(folder)):\r\n    if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n        continue\r\n\r\n    img = cv2.imread(os.path.join(folder, filename))\r\n    if img is None:\r\n        print(f\"Could not read {filename}\")\r\n        continue\r\n\r\n    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)\r\n    blur = cv2.GaussianBlur(gray, (5, 5), 0)\r\n\r\n    # THRESH_BINARY_INV makes the dark digit white on a black background (MNIST style)\r\n    _, fixed = cv2.threshold(blur, 127, 255, cv2.THRESH_BINARY_INV)\r\n    otsu_value, otsu = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n\r\n    print(f\"{filename}: Otsu chose threshold = {otsu_value:.0f}\")\r\n\r\n    fig, axes = plt.subplots(1, 3, figsize=(9, 3))\r\n    axes[0].imshow(gray, cmap='gray')\r\n    axes[0].set_title(filename)\r\n    axes[1].imshow(fixed, cmap='gray')\r\n    axes[1].set_title(\"Fixed (127)\")\r\n    axes[2].imshow(otsu, cmap='gray')\r\n    axes[2].set_title(\"Otsu\")\r\n    for ax in axes:\r\n        ax.axis('off')\r\n    plt.tight_layout()\r\n    plt.show()"
+        }
+    ]
+}

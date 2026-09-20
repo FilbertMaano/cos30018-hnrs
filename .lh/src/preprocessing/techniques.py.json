@@ -1,0 +1,158 @@
+{
+    "sourceFile": "src/preprocessing/techniques.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 35,
+            "patches": [
+                {
+                    "date": 1789883874993,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1789884347069,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -17,5 +17,21 @@\n def threshold_otsu(image):\r\n     \"\"\"Otsu's method picks the threshold automatically per image.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n-    return result\n\\ No newline at end of file\n+    return result\r\n+\r\n+def threshold_adaptive(image, block_size=31, c=10):\r\n+    \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n+    Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n+    gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n+    return cv2.adaptiveThreshold(\r\n+        gray, 255,\r\n+        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\r\n+        cv2.THRESH_BINARY_INV,\r\n+        block_size, c\r\n+    )\r\n+\r\n+\r\n+def denoise_median(image, ksize=3):\r\n+    \"\"\"Median blur removes salt-and-pepper style specks.\"\"\"\r\n+    return cv2.medianBlur(image, ksize)\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1789884367890,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -19,8 +19,9 @@\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n+\r\n def threshold_adaptive(image, block_size=31, c=10):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n"
+                },
+                {
+                    "date": 1789885003605,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,9 +20,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=31, c=10):\r\n+def threshold_adaptive(image, block_size=31, c=1):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n"
+                },
+                {
+                    "date": 1789885021750,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,9 +20,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=31, c=1):\r\n+def threshold_adaptive(image, block_size=1, c=15):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n"
+                },
+                {
+                    "date": 1789885026940,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,9 +20,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=1, c=15):\r\n+def threshold_adaptive(image, block_size=51, c=15):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n"
+                },
+                {
+                    "date": 1789885033975,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,9 +20,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=51, c=15):\r\n+def threshold_adaptive(image, block_size=51, c=15): \r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n"
+                },
+                {
+                    "date": 1789885043165,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,9 +20,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=51, c=15): \r\n+def threshold_adaptive(image, block_size=51, c=15): # incre\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n"
+                },
+                {
+                    "date": 1789885054095,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,9 +20,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=51, c=15): # incre\r\n+def threshold_adaptive(image, block_size=51, c=15): # incresed c to \r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n"
+                },
+                {
+                    "date": 1789885059685,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,9 +20,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=51, c=15): # incresed c to \r\n+def threshold_adaptive(image, block_size=51, c=15): # incresed c to 15 to make the digit more white and background more black and \r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n"
+                },
+                {
+                    "date": 1789885067644,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,9 +20,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=51, c=15): # incresed c to 15 to make the digit more white and background more black and \r\n+def threshold_adaptive(image, block_size=51, c=15): # incresed c to 15 to make the digit more white and background more black and block size 51\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n"
+                },
+                {
+                    "date": 1789885314793,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,5 +1,6 @@\n import cv2\r\n+import numpy as np\r\n \r\n \r\n def to_gray(image):\r\n     if len(image.shape) == 3:\r\n"
+                },
+                {
+                    "date": 1789885339088,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,9 +20,23 @@\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n+def remove_small_blobs(binary, min_area=30):\r\n+    \"\"\"Removes small white specks from a binary (0/255) image.\"\"\"\r\n+    n, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)\r\n+    cleaned = np.zeros_like(binary)\r\n+    for i in range(1, n):  # 0 is the background\r\n+        if stats[i, cv2.CC_STAT_AREA] >= min_area:\r\n+            cleaned[labels == i] = 255\r\n+    return cleaned\r\n \r\n+\r\n+def threshold_adaptive_clean(image, block_size=51, c=15, min_area=30):\r\n+    result = threshold_adaptive(image, block_size, c)\r\n+    return remove_small_blobs(result, min_area)\r\n+\r\n+\r\n def threshold_adaptive(image, block_size=51, c=15): # incresed c to 15 to make the digit more white and background more black and block size 51\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n"
+                },
+                {
+                    "date": 1789885494459,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -20,8 +20,22 @@\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n+\r\n+def threshold_adaptive(image, block_size=51, c=15):\r\n+    \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n+    Handles uneven lighting. Output: white digit on black background.\r\n+    c=15 and block_size=51 were tuned to reduce background noise.\"\"\"\r\n+    gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n+    return cv2.adaptiveThreshold(\r\n+        gray, 255,\r\n+        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\r\n+        cv2.THRESH_BINARY_INV,\r\n+        block_size, c\r\n+    )\r\n+\r\n+\r\n def remove_small_blobs(binary, min_area=30):\r\n     \"\"\"Removes small white specks from a binary (0/255) image.\"\"\"\r\n     n, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)\r\n     cleaned = np.zeros_like(binary)\r\n@@ -31,23 +45,12 @@\n     return cleaned\r\n \r\n \r\n def threshold_adaptive_clean(image, block_size=51, c=15, min_area=30):\r\n+    \"\"\"Adaptive threshold followed by small-speck removal.\"\"\"\r\n     result = threshold_adaptive(image, block_size, c)\r\n     return remove_small_blobs(result, min_area)\r\n \r\n \r\n-def threshold_adaptive(image, block_size=51, c=15): # incresed c to 15 to make the digit more white and background more black and block size 51\r\n-    \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n-    Handles uneven lighting. Output: white digit on black background.\"\"\"\r\n-    gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n-    return cv2.adaptiveThreshold(\r\n-        gray, 255,\r\n-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\r\n-        cv2.THRESH_BINARY_INV,\r\n-        block_size, c\r\n-    )\r\n-\r\n-\r\n def denoise_median(image, ksize=3):\r\n     \"\"\"Median blur removes salt-and-pepper style specks.\"\"\"\r\n     return cv2.medianBlur(image, ksize)\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1789885679640,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -21,9 +21,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=51, c=15):\r\n+def threshold_adaptive(image, block_size=1, c=15):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\r\n     c=15 and block_size=51 were tuned to reduce background noise.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n"
+                },
+                {
+                    "date": 1789885685435,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -21,9 +21,9 @@\n     _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n     return result\r\n \r\n \r\n-def threshold_adaptive(image, block_size=1, c=15):\r\n+def threshold_adaptive(image, block_size=31, c=10):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\r\n     c=15 and block_size=51 were tuned to reduce background noise.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n"
+                },
+                {
+                    "date": 1789885692030,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -24,9 +24,9 @@\n \r\n def threshold_adaptive(image, block_size=31, c=10):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\r\n-    c=15 and block_size=51 were tuned to reduce background noise.\"\"\"\r\n+    c=10 and block_size=31 were tuned to reduce background noise.\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n         gray, 255,\r\n         cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\r\n"
+                },
+                {
+                    "date": 1789885700764,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -24,9 +24,9 @@\n \r\n def threshold_adaptive(image, block_size=31, c=10):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\r\n-    c=10 and block_size=31 were tuned to reduce background noise.\"\"\"\r\n+ \r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n         gray, 255,\r\n         cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\r\n"
+                },
+                {
+                    "date": 1789885710836,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -24,9 +24,9 @@\n \r\n def threshold_adaptive(image, block_size=31, c=10):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\r\n- \r\n+   \"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n         gray, 255,\r\n         cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\r\n"
+                },
+                {
+                    "date": 1789885723388,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -24,9 +24,9 @@\n \r\n def threshold_adaptive(image, block_size=31, c=10):\r\n     \"\"\"Adaptive threshold: picks a separate cutoff for each small region.\r\n     Handles uneven lighting. Output: white digit on black background.\r\n-   \"\"\"\r\n+    \"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     return cv2.adaptiveThreshold(\r\n         gray, 255,\r\n         cv2.ADAPTIVE_THRESH_GAUSSIAN_C,\r\n@@ -45,9 +45,9 @@\n     return cleaned\r\n \r\n \r\n def threshold_adaptive_clean(image, block_size=51, c=15, min_area=30):\r\n-    \"\"\"Adaptive threshold followed by small-speck removal.\"\"\"\r\n+    \"\"\"Adaptive threshold followed by small-speck removal. c=10 and block_size=31 were tuned to reduce background noise.\"\"\"\r\n     result = threshold_adaptive(image, block_size, c)\r\n     return remove_small_blobs(result, min_area)\r\n \r\n \r\n"
+                },
+                {
+                    "date": 1789885736593,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -45,9 +45,10 @@\n     return cleaned\r\n \r\n \r\n def threshold_adaptive_clean(image, block_size=51, c=15, min_area=30):\r\n-    \"\"\"Adaptive threshold followed by small-speck removal. c=10 and block_size=31 were tuned to reduce background noise.\"\"\"\r\n+    \"\"\"Adaptive threshold followed by small-speck removal.\r\n+      c=10 and block_size=31 were tuned to reduce background noise .\"\"\"\r\n     result = threshold_adaptive(image, block_size, c)\r\n     return remove_small_blobs(result, min_area)\r\n \r\n \r\n"
+                },
+                {
+                    "date": 1789885743348,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -46,9 +46,9 @@\n \r\n \r\n def threshold_adaptive_clean(image, block_size=51, c=15, min_area=30):\r\n     \"\"\"Adaptive threshold followed by small-speck removal.\r\n-      c=10 and block_size=31 were tuned to reduce background noise .\"\"\"\r\n+      c=10 and block_size=31 were tuned to reduce background noise compared to the a.\"\"\"\r\n     result = threshold_adaptive(image, block_size, c)\r\n     return remove_small_blobs(result, min_area)\r\n \r\n \r\n"
+                },
+                {
+                    "date": 1789885759167,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -46,9 +46,9 @@\n \r\n \r\n def threshold_adaptive_clean(image, block_size=51, c=15, min_area=30):\r\n     \"\"\"Adaptive threshold followed by small-speck removal.\r\n-      c=10 and block_size=31 were tuned to reduce background noise compared to the a.\"\"\"\r\n+      c=1 and block_size=31 were tuned to reduce background noise compared to the adaptive.\"\"\"\r\n     result = threshold_adaptive(image, block_size, c)\r\n     return remove_small_blobs(result, min_area)\r\n \r\n \r\n"
+                },
+                {
+                    "date": 1789896470884,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -46,12 +46,13 @@\n \r\n \r\n def threshold_adaptive_clean(image, block_size=51, c=15, min_area=30):\r\n     \"\"\"Adaptive threshold followed by small-speck removal.\r\n-      c=1 and block_size=31 were tuned to reduce background noise compared to the adaptive.\"\"\"\r\n+      c=15 and block_size=51 were tuned to reduce background noise compared to the adaptive.\"\"\"\r\n     result = threshold_adaptive(image, block_size, c)\r\n     return remove_small_blobs(result, min_area)\r\n \r\n \r\n def denoise_median(image, ksize=3):\r\n     \"\"\"Median blur removes salt-and-pepper style specks.\"\"\"\r\n\\ No newline at end of file\n-    return cv2.medianBlur(image, ksize)\n+    return cv2.medianBlur(image, ksize)\r\n+\r\n"
+                },
+                {
+                    "date": 1789896481001,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -54,4 +54,13 @@\n \r\n def denoise_median(image, ksize=3):\r\n     \"\"\"Median blur removes salt-and-pepper style specks.\"\"\"\r\n     return cv2.medianBlur(image, ksize)\r\n+\r\n+def preprocess_(image):\r\n+    \"\"\"\r\n+    v2 pipeline: grayscale -> adaptive threshold + speck removal -> resize -> normalize.\r\n+    Output: 28x28 float32 array in [0, 1], white digit on black (MNIST style).\r\n+    \"\"\"\r\n+    binary = threshold_adaptive_clean(image)\r\n+    resized = cv2.resize(binary, (28, 28), interpolation=cv2.INTER_AREA)\r\n+    return resized.astype(np.float32) / 255.0\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1789896491108,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -55,9 +55,9 @@\n def denoise_median(image, ksize=3):\r\n     \"\"\"Median blur removes salt-and-pepper style specks.\"\"\"\r\n     return cv2.medianBlur(image, ksize)\r\n \r\n-def preprocess_(image):\r\n+def preprocess_up(image):\r\n     \"\"\"\r\n     v2 pipeline: grayscale -> adaptive threshold + speck removal -> resize -> normalize.\r\n     Output: 28x28 float32 array in [0, 1], white digit on black (MNIST style).\r\n     \"\"\"\r\n"
+                },
+                {
+                    "date": 1789896507990,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -55,11 +55,11 @@\n def denoise_median(image, ksize=3):\r\n     \"\"\"Median blur removes salt-and-pepper style specks.\"\"\"\r\n     return cv2.medianBlur(image, ksize)\r\n \r\n-def preprocess_up(image):\r\n+def preprocess_updated(image):\r\n     \"\"\"\r\n-    v2 pipeline: grayscale -> adaptive threshold + speck removal -> resize -> normalize.\r\n+    Updated pipeline: grayscale -> adaptive threshold + speck removal -> resize -> normalize.\r\n     Output: 28x28 float32 array in [0, 1], white digit on black (MNIST style).\r\n     \"\"\"\r\n     binary = threshold_adaptive_clean(image)\r\n     resized = cv2.resize(binary, (28, 28), interpolation=cv2.INTER_AREA)\r\n"
+                },
+                {
+                    "date": 1789897941205,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -55,12 +55,4 @@\n def denoise_median(image, ksize=3):\r\n     \"\"\"Median blur removes salt-and-pepper style specks.\"\"\"\r\n     return cv2.medianBlur(image, ksize)\r\n \r\n-def preprocess_updated(image):\r\n-    \"\"\"\r\n-    Updated pipeline: grayscale -> adaptive threshold + speck removal -> resize -> normalize.\r\n-    Output: 28x28 float32 array in [0, 1], white digit on black (MNIST style).\r\n-    \"\"\"\r\n-    binary = threshold_adaptive_clean(image)\r\n-    resized = cv2.resize(binary, (28, 28), interpolation=cv2.INTER_AREA)\r\n-    return resized.astype(np.float32) / 255.0\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1789898389445,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -6,9 +6,13 @@\n     if len(image.shape) == 3:\r\n         return cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)\r\n     return image\r\n \r\n+def invert(image):\r\n+    \"\"\"Flip pixel values: dark-on-light becomes light-on-dark.\"\"\"\r\n+    return cv2.bitwise_not(image)\r\n \r\n+\r\n def threshold_fixed(image, value=127):\r\n     \"\"\"Global threshold. Output: white digit on black background (0/255).\"\"\"\r\n     gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n     _, result = cv2.threshold(gray, value, 255, cv2.THRESH_BINARY_INV)\r\n"
+                },
+                {
+                    "date": 1789898394500,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -6,8 +6,9 @@\n     if len(image.shape) == 3:\r\n         return cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)\r\n     return image\r\n \r\n+\r\n def invert(image):\r\n     \"\"\"Flip pixel values: dark-on-light becomes light-on-dark.\"\"\"\r\n     return cv2.bitwise_not(image)\r\n \r\n"
+                },
+                {
+                    "date": 1789904924798,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -60,4 +60,28 @@\n def denoise_median(image, ksize=3):\r\n     \"\"\"Median blur removes salt-and-pepper style specks.\"\"\"\r\n     return cv2.medianBlur(image, ksize)\r\n \r\n+def crop_and_center(binary, size=28, digit_size=20):\r\n+    \"\"\"\r\n+    Crop a binary (0/255, white digit on black) image to the digit's bounding box,\r\n+    scale it so the longest side is digit_size px (keeping aspect ratio),\r\n+    and centre it on a size x size canvas. This matches MNIST's layout\r\n+    (20x20 digit with ~4px padding).\r\n+    \"\"\"\r\n+    coords = cv2.findNonZero(binary)\r\n+    if coords is None:  # nothing left after thresholding\r\n+        return np.zeros((size, size), dtype=np.uint8)\r\n+\r\n+    x, y, w, h = cv2.boundingRect(coords)\r\n+    digit = binary[y:y + h, x:x + w]\r\n+\r\n+    scale = digit_size / max(w, h)\r\n+    new_w = max(1, int(round(w * scale)))\r\n+    new_h = max(1, int(round(h * scale)))\r\n+    digit = cv2.resize(digit, (new_w, new_h), interpolation=cv2.INTER_AREA)\r\n+\r\n+    canvas = np.zeros((size, size), dtype=np.uint8)\r\n+    x_off = (size - new_w) // 2\r\n+    y_off = (size - new_h) // 2\r\n+    canvas[y_off:y_off + new_h, x_off:x_off + new_w] = digit\r\n+    return canvas\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1789905610491,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -49,9 +49,9 @@\n             cleaned[labels == i] = 255\r\n     return cleaned\r\n \r\n \r\n-def threshold_adaptive_clean(image, block_size=51, c=15, min_area=30):\r\n+def threshold_adaptive_clean(image, block_size=51, c=15, min_area=0):\r\n     \"\"\"Adaptive threshold followed by small-speck removal.\r\n       c=15 and block_size=51 were tuned to reduce background noise compared to the adaptive.\"\"\"\r\n     result = threshold_adaptive(image, block_size, c)\r\n     return remove_small_blobs(result, min_area)\r\n"
+                },
+                {
+                    "date": 1789911211068,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -49,9 +49,9 @@\n             cleaned[labels == i] = 255\r\n     return cleaned\r\n \r\n \r\n-def threshold_adaptive_clean(image, block_size=51, c=15, min_area=0):\r\n+def threshold_adaptive_clean(image, block_size=51, c=15, min_area=100):\r\n     \"\"\"Adaptive threshold followed by small-speck removal.\r\n       c=15 and block_size=51 were tuned to reduce background noise compared to the adaptive.\"\"\"\r\n     result = threshold_adaptive(image, block_size, c)\r\n     return remove_small_blobs(result, min_area)\r\n@@ -83,5 +83,12 @@\n     canvas = np.zeros((size, size), dtype=np.uint8)\r\n     x_off = (size - new_w) // 2\r\n     y_off = (size - new_h) // 2\r\n     canvas[y_off:y_off + new_h, x_off:x_off + new_w] = digit\r\n-    return canvas\n\\ No newline at end of file\n+    return canvas\r\n+\r\n+def preprocess_centered(image, min_area=100, drop_border=False, c=15):\r\n+    binary = threshold_adaptive_clean(image, c=c, min_area=min_area)\r\n+    if drop_border:\r\n+        binary = remove_border_blobs(binary)\r\n+    centered = crop_and_center(binary)\r\n+    return centered.astype(np.float32) / 255.0\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1789911216715,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -85,10 +85,4 @@\n     y_off = (size - new_h) // 2\r\n     canvas[y_off:y_off + new_h, x_off:x_off + new_w] = digit\r\n     return canvas\r\n \r\n-def preprocess_centered(image, min_area=100, drop_border=False, c=15):\r\n-    binary = threshold_adaptive_clean(image, c=c, min_area=min_area)\r\n-    if drop_border:\r\n-        binary = remove_border_blobs(binary)\r\n-    centered = crop_and_center(binary)\r\n-    return centered.astype(np.float32) / 255.0\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1789911222926,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -85,4 +85,15 @@\n     y_off = (size - new_h) // 2\r\n     canvas[y_off:y_off + new_h, x_off:x_off + new_w] = digit\r\n     return canvas\r\n \r\n+def remove_border_blobs(binary):\r\n+    \"\"\"Removes white regions touching the image edge (table, page edges, etc.).\"\"\"\r\n+    n, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)\r\n+    h, w = binary.shape\r\n+    cleaned = np.zeros_like(binary)\r\n+    for i in range(1, n):\r\n+        x, y, bw, bh, area = stats[i]\r\n+        touches_border = x == 0 or y == 0 or x + bw >= w or y + bh >= h\r\n+        if not touches_border:\r\n+            cleaned[labels == i] = 255\r\n+    return cleaned\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1789911374603,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -85,15 +85,4 @@\n     y_off = (size - new_h) // 2\r\n     canvas[y_off:y_off + new_h, x_off:x_off + new_w] = digit\r\n     return canvas\r\n \r\n-def remove_border_blobs(binary):\r\n-    \"\"\"Removes white regions touching the image edge (table, page edges, etc.).\"\"\"\r\n-    n, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)\r\n-    h, w = binary.shape\r\n-    cleaned = np.zeros_like(binary)\r\n-    for i in range(1, n):\r\n-        x, y, bw, bh, area = stats[i]\r\n-        touches_border = x == 0 or y == 0 or x + bw >= w or y + bh >= h\r\n-        if not touches_border:\r\n-            cleaned[labels == i] = 255\r\n-    return cleaned\n\\ No newline at end of file\n"
+                }
+            ],
+            "date": 1789883874993,
+            "name": "Commit-0",
+            "content": "import cv2\r\n\r\n\r\ndef to_gray(image):\r\n    if len(image.shape) == 3:\r\n        return cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)\r\n    return image\r\n\r\n\r\ndef threshold_fixed(image, value=127):\r\n    \"\"\"Global threshold. Output: white digit on black background (0/255).\"\"\"\r\n    gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n    _, result = cv2.threshold(gray, value, 255, cv2.THRESH_BINARY_INV)\r\n    return result\r\n\r\n\r\ndef threshold_otsu(image):\r\n    \"\"\"Otsu's method picks the threshold automatically per image.\"\"\"\r\n    gray = cv2.GaussianBlur(to_gray(image), (5, 5), 0)\r\n    _, result = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)\r\n    return result"
+        }
+    ]
+}

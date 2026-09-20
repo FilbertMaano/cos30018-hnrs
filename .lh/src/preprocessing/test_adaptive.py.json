@@ -1,0 +1,26 @@
+{
+    "sourceFile": "src/preprocessing/test_adaptive.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 2,
+            "patches": [
+                {
+                    "date": 1789884488993,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1789885553021,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n import os\r\n import cv2\r\n import matplotlib.pyplot as plt\r\n-from techniques import to_gray, threshold_fixed, threshold_otsu, threshold_adaptive\r\n+from techniques import to_gray, threshold_fixed, threshold_otsu, threshold_adaptive_clea\r\n \r\n script_dir = os.path.dirname(os.path.abspath(__file__))\r\n folder = os.path.join(script_dir, \"real_images\")\r\n out_folder = os.path.join(script_dir, \"results\", \"adaptive\")\r\n"
+                },
+                {
+                    "date": 1789885565090,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,8 +1,8 @@\n import os\r\n import cv2\r\n import matplotlib.pyplot as plt\r\n-from techniques import to_gray, threshold_fixed, threshold_otsu, threshold_adaptive_clea\r\n+from techniques import to_gray, threshold_fixed, threshold_otsu, threshold_adaptive_clean\r\n \r\n script_dir = os.path.dirname(os.path.abspath(__file__))\r\n folder = os.path.join(script_dir, \"real_images\")\r\n out_folder = os.path.join(script_dir, \"results\", \"adaptive\")\r\n@@ -20,9 +20,9 @@\n     fig, axes = plt.subplots(1, 4, figsize=(12, 3))\r\n     axes[0].imshow(to_gray(img), cmap='gray'); axes[0].set_title(filename)\r\n     axes[1].imshow(threshold_fixed(img), cmap='gray'); axes[1].set_title(\"Fixed\")\r\n     axes[2].imshow(threshold_otsu(img), cmap='gray'); axes[2].set_title(\"Otsu\")\r\n-    axes[3].imshow(threshold_adaptive(img), cmap='gray'); axes[3].set_title(\"Adaptive\")\r\n+    axes[3].imshow(threshold_adaptive_clean(img), cmap='gray'); axes[3].set_title(\"Adaptive Clean\")\r\n     for ax in axes:\r\n         ax.axis('off')\r\n     plt.tight_layout()\r\n     fig.savefig(os.path.join(out_folder, f\"compare_{os.path.splitext(filename)[0]}.png\"), dpi=150)\r\n"
+                }
+            ],
+            "date": 1789884488993,
+            "name": "Commit-0",
+            "content": "import os\r\nimport cv2\r\nimport matplotlib.pyplot as plt\r\nfrom techniques import to_gray, threshold_fixed, threshold_otsu, threshold_adaptive\r\n\r\nscript_dir = os.path.dirname(os.path.abspath(__file__))\r\nfolder = os.path.join(script_dir, \"real_images\")\r\nout_folder = os.path.join(script_dir, \"results\", \"adaptive\")\r\nos.makedirs(out_folder, exist_ok=True)\r\n\r\nfor filename in sorted(os.listdir(folder)):\r\n    if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n        continue\r\n\r\n    img = cv2.imread(os.path.join(folder, filename))\r\n    if img is None:\r\n        print(f\"Could not read {filename}\")\r\n        continue\r\n\r\n    fig, axes = plt.subplots(1, 4, figsize=(12, 3))\r\n    axes[0].imshow(to_gray(img), cmap='gray'); axes[0].set_title(filename)\r\n    axes[1].imshow(threshold_fixed(img), cmap='gray'); axes[1].set_title(\"Fixed\")\r\n    axes[2].imshow(threshold_otsu(img), cmap='gray'); axes[2].set_title(\"Otsu\")\r\n    axes[3].imshow(threshold_adaptive(img), cmap='gray'); axes[3].set_title(\"Adaptive\")\r\n    for ax in axes:\r\n        ax.axis('off')\r\n    plt.tight_layout()\r\n    fig.savefig(os.path.join(out_folder, f\"compare_{os.path.splitext(filename)[0]}.png\"), dpi=150)\r\n    plt.close(fig)\r\n\r\nprint(\"Saved to\", out_folder)"
+        }
+    ]
+}

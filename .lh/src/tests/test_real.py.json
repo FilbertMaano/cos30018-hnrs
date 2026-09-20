@@ -1,0 +1,18 @@
+{
+    "sourceFile": "src/tests/test_real.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1789898184193,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1789898184193,
+            "name": "Commit-0",
+            "content": "import os\r\nimport sys\r\n\r\nimport cv2\r\nimport matplotlib.pyplot as plt\r\n\r\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\r\nsys.path.insert(0, os.path.join(ROOT, \"src\"))\r\n\r\nfrom preprocessing import preprocess_basic\r\n\r\nfolder = os.path.join(ROOT, \"data\", \"test_images\")\r\n\r\nprint(\"Looking in:\", folder)\r\n\r\nfor filename in sorted(os.listdir(folder)):\r\n    if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n        continue\r\n\r\n    img = cv2.imread(os.path.join(folder, filename))\r\n    if img is None:\r\n        print(f\"Could not read {filename}\")\r\n        continue\r\n\r\n    processed = preprocess_basic(img)\r\n\r\n    fig, axes = plt.subplots(1, 2, figsize=(6, 3))\r\n    axes[0].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))\r\n    axes[0].set_title(filename)\r\n    axes[0].axis('off')\r\n    axes[1].imshow(processed, cmap='gray')\r\n    axes[1].set_title(\"preprocess_basic()\")\r\n    axes[1].axis('off')\r\n    plt.tight_layout()\r\n    plt.show()"
+        }
+    ]
+}

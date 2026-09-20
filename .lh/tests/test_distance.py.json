@@ -1,0 +1,18 @@
+{
+    "sourceFile": "tests/test_distance.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1789911246136,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1789911246136,
+            "name": "Commit-0",
+            "content": "import os\r\nimport sys\r\n\r\nimport cv2\r\nimport matplotlib.pyplot as plt\r\n\r\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\r\nsys.path.insert(0, os.path.join(ROOT, \"src\"))\r\n\r\nfrom preprocessing.techniques import threshold_adaptive_clean, remove_border_blobs, crop_and_center\r\n\r\n# Find the distance photo anywhere under data/test_images\r\ntarget = \"6_from_distance.jpeg\"\r\npath = None\r\nfor dirpath, _, names in os.walk(os.path.join(ROOT, \"data\", \"test_images\")):\r\n    if target in names:\r\n        path = os.path.join(dirpath, target)\r\n        break\r\nif path is None:\r\n    sys.exit(f\"{target} not found\")\r\n\r\nimg = cv2.imread(path)\r\nprint(\"Photo size (h, w, channels):\", img.shape)\r\n\r\n# Try a few settings: (min_area, c)\r\nsettings = [(100, 15), (30, 15), (30, 20)]\r\n\r\nfig, axes = plt.subplots(len(settings), 4, figsize=(12, 3 * len(settings)))\r\nfor row, (min_area, c) in enumerate(settings):\r\n    cleaned = threshold_adaptive_clean(img, c=c, min_area=min_area)\r\n    no_border = remove_border_blobs(cleaned)\r\n    centered = crop_and_center(no_border)\r\n\r\n    axes[row][0].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)); axes[row][0].set_title(\"Original\")\r\n    axes[row][1].imshow(cleaned, cmap=\"gray\"); axes[row][1].set_title(f\"Threshold (min_area={min_area}, c={c})\")\r\n    axes[row][2].imshow(no_border, cmap=\"gray\"); axes[row][2].set_title(\"Border blobs removed\")\r\n    axes[row][3].imshow(centered, cmap=\"gray\"); axes[row][3].set_title(\"Centered 28x28\")\r\n    for ax in axes[row]:\r\n        ax.axis(\"off\")\r\n\r\nplt.tight_layout()\r\nout = os.path.join(ROOT, \"results\", \"distance_debug.png\")\r\nos.makedirs(os.path.dirname(out), exist_ok=True)\r\nplt.savefig(out, dpi=150)\r\nplt.show()"
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+    "sourceFile": "src/preprocessing/test_real.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 3,
+            "patches": [
+                {
+                    "date": 1789880644648,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1789880891446,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,12 +1,5 @@\n-import os\r\n-import cv2\r\n-import matplotlib.pyplot as plt\r\n-from basic import preprocess_basic\r\n \r\n-folder = \"real_images\"\r\n-\r\n-for filename in sorted(os.listdir(folder)):\r\n     if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n         continue\r\n \r\n     img = cv2.imread(os.path.join(folder, filename))\r\n"
+                },
+                {
+                    "date": 1789880898215,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,6 +1,20 @@\n+import os\r\n \r\n-    if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n+import cv2\r\n+impofrom fileinput import filename\r\n+\r\n+\r\n+rt cv2\r\n+import matplotlib.pyplot as plt\r\n+from basic import preprocess_basic\r\n+\r\n+script_dir = os.path.dirname(os.path.abspath(__file__))\r\n+folder = os.path.join(script_dir, \"real_images\")\r\n+\r\n+print(\"Looking in:\", folder)   # helps you check the path is right\r\n+\r\n+for filename in sorted(os.listdir(folder)):    if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n         continue\r\n \r\n     img = cv2.imread(os.path.join(folder, filename))\r\n     if img is None:\r\n"
+                },
+                {
+                    "date": 1789880975471,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,34 +0,0 @@\n-import os\r\n-\r\n-import cv2\r\n-impofrom fileinput import filename\r\n-\r\n-\r\n-rt cv2\r\n-import matplotlib.pyplot as plt\r\n-from basic import preprocess_basic\r\n-\r\n-script_dir = os.path.dirname(os.path.abspath(__file__))\r\n-folder = os.path.join(script_dir, \"real_images\")\r\n-\r\n-print(\"Looking in:\", folder)   # helps you check the path is right\r\n-\r\n-for filename in sorted(os.listdir(folder)):    if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n-        continue\r\n-\r\n-    img = cv2.imread(os.path.join(folder, filename))\r\n-    if img is None:\r\n-        print(f\"Could not read {filename}\")\r\n-        continue\r\n-\r\n-    processed = preprocess_basic(img)\r\n-\r\n-    fig, axes = plt.subplots(1, 2, figsize=(6, 3))\r\n-    axes[0].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))\r\n-    axes[0].set_title(filename)\r\n-    axes[0].axis('off')\r\n-    axes[1].imshow(processed, cmap='gray')\r\n-    axes[1].set_title(\"preprocess_basic()\")\r\n-    axes[1].axis('off')\r\n-    plt.tight_layout()\r\n-    plt.show()\n\\ No newline at end of file\n"
+                }
+            ],
+            "date": 1789880644648,
+            "name": "Commit-0",
+            "content": "import os\r\nimport cv2\r\nimport matplotlib.pyplot as plt\r\nfrom basic import preprocess_basic\r\n\r\nfolder = \"real_images\"\r\n\r\nfor filename in sorted(os.listdir(folder)):\r\n    if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n        continue\r\n\r\n    img = cv2.imread(os.path.join(folder, filename))\r\n    if img is None:\r\n        print(f\"Could not read {filename}\")\r\n        continue\r\n\r\n    processed = preprocess_basic(img)\r\n\r\n    fig, axes = plt.subplots(1, 2, figsize=(6, 3))\r\n    axes[0].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))\r\n    axes[0].set_title(filename)\r\n    axes[0].axis('off')\r\n    axes[1].imshow(processed, cmap='gray')\r\n    axes[1].set_title(\"preprocess_basic()\")\r\n    axes[1].axis('off')\r\n    plt.tight_layout()\r\n    plt.show()"
+        }
+    ]
+}

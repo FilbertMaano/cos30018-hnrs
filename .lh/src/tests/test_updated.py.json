@@ -1,0 +1,38 @@
+{
+    "sourceFile": "src/tests/test_updated.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 5,
+            "patches": [
+                {
+                    "date": 1789898081529,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1789898589527,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -23,9 +23,9 @@\n         print(f\"Could not read {filename}\")\r\n         continue\r\n \r\n     basic = preprocess_basic(img)\r\n-    v2 = preprocess_v2(img)\r\n+    v2 = preprocess_(img)\r\n \r\n     # Sanity checks for the output format teammates rely on\r\n     ok = (v2.shape == (28, 28) and v2.dtype == np.float32\r\n           and v2.min() >= 0.0 and v2.max() <= 1.0)\r\n"
+                },
+                {
+                    "date": 1789898597929,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -23,9 +23,9 @@\n         print(f\"Could not read {filename}\")\r\n         continue\r\n \r\n     basic = preprocess_basic(img)\r\n-    v2 = preprocess_(img)\r\n+     = preprocess_updated(img)\r\n \r\n     # Sanity checks for the output format teammates rely on\r\n     ok = (v2.shape == (28, 28) and v2.dtype == np.float32\r\n           and v2.min() >= 0.0 and v2.max() <= 1.0)\r\n"
+                },
+                {
+                    "date": 1789898604762,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -23,14 +23,14 @@\n         print(f\"Could not read {filename}\")\r\n         continue\r\n \r\n     basic = preprocess_basic(img)\r\n-     = preprocess_updated(img)\r\n+    updated = preprocess_updated(img)\r\n \r\n     # Sanity checks for the output format teammates rely on\r\n-    ok = (v2.shape == (28, 28) and v2.dtype == np.float32\r\n-          and v2.min() >= 0.0 and v2.max() <= 1.0)\r\n-    print(f\"{filename}: shape={v2.shape}, dtype={v2.dtype}, \"\r\n+    ok = (updated.shape == (28, 28) and updated.dtype == np.float32\r\n+          and updated.min() >= 0.0 and updated.max() <= 1.0)\r\n+    print(f\"{filename}: shape={updated.shape}, dtype={updated.dtype}, \"\r\n           f\"min={v2.min():.2f}, max={v2.max():.2f} -> {'OK' if ok else 'CHECK'}\")\r\n \r\n     fig, axes = plt.subplots(1, 3, figsize=(9, 3))\r\n     axes[0].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))\r\n"
+                },
+                {
+                    "date": 1789898612025,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -4,8 +4,10 @@\n import cv2\r\n import numpy as np\r\n import matplotlib.pyplot as plt\r\n \r\n+from preprocessing.pipeline import preprocess_updated\r\n+\r\n ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\r\n sys.path.insert(0, os.path.join(ROOT, \"src\"))\r\n \r\n from preprocessing import preprocess_basic, preprocess_v2\r\n@@ -29,9 +31,9 @@\n     # Sanity checks for the output format teammates rely on\r\n     ok = (updated.shape == (28, 28) and updated.dtype == np.float32\r\n           and updated.min() >= 0.0 and updated.max() <= 1.0)\r\n     print(f\"{filename}: shape={updated.shape}, dtype={updated.dtype}, \"\r\n-          f\"min={v2.min():.2f}, max={v2.max():.2f} -> {'OK' if ok else 'CHECK'}\")\r\n+          f\"min={updated.min():.2f}, max={updated.max():.2f} -> {'OK' if ok else 'CHECK'}\")\r\n \r\n     fig, axes = plt.subplots(1, 3, figsize=(9, 3))\r\n     axes[0].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))\r\n     axes[0].set_title(filename)\r\n"
+                },
+                {
+                    "date": 1789898617566,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -38,10 +38,10 @@\n     axes[0].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))\r\n     axes[0].set_title(filename)\r\n     axes[1].imshow(basic, cmap='gray')\r\n     axes[1].set_title(\"preprocess_basic()\")\r\n-    axes[2].imshow(v2, cmap='gray')\r\n-    axes[2].set_title(\"preprocess_v2()\")\r\n+    axes[2].imshow(updated, cmap='gray')\r\n+    axes[2].set_title(\"preprocess_updated()\")\r\n     for ax in axes:\r\n         ax.axis('off')\r\n     plt.tight_layout()\r\n     fig.savefig(os.path.join(out_folder, f\"v2_{os.path.splitext(filename)[0]}.png\"), dpi=150)\r\n"
+                }
+            ],
+            "date": 1789898081529,
+            "name": "Commit-0",
+            "content": "import os\r\nimport sys\r\n\r\nimport cv2\r\nimport numpy as np\r\nimport matplotlib.pyplot as plt\r\n\r\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\r\nsys.path.insert(0, os.path.join(ROOT, \"src\"))\r\n\r\nfrom preprocessing import preprocess_basic, preprocess_v2\r\n\r\nfolder = os.path.join(ROOT, \"data\", \"test_images\")\r\nout_folder = os.path.join(ROOT, \"results\", \"v2\")\r\nos.makedirs(out_folder, exist_ok=True)\r\n\r\nfor filename in sorted(os.listdir(folder)):\r\n    if not filename.lower().endswith((\".jpg\", \".jpeg\", \".png\")):\r\n        continue\r\n\r\n    img = cv2.imread(os.path.join(folder, filename))\r\n    if img is None:\r\n        print(f\"Could not read {filename}\")\r\n        continue\r\n\r\n    basic = preprocess_basic(img)\r\n    v2 = preprocess_v2(img)\r\n\r\n    # Sanity checks for the output format teammates rely on\r\n    ok = (v2.shape == (28, 28) and v2.dtype == np.float32\r\n          and v2.min() >= 0.0 and v2.max() <= 1.0)\r\n    print(f\"{filename}: shape={v2.shape}, dtype={v2.dtype}, \"\r\n          f\"min={v2.min():.2f}, max={v2.max():.2f} -> {'OK' if ok else 'CHECK'}\")\r\n\r\n    fig, axes = plt.subplots(1, 3, figsize=(9, 3))\r\n    axes[0].imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))\r\n    axes[0].set_title(filename)\r\n    axes[1].imshow(basic, cmap='gray')\r\n    axes[1].set_title(\"preprocess_basic()\")\r\n    axes[2].imshow(v2, cmap='gray')\r\n    axes[2].set_title(\"preprocess_v2()\")\r\n    for ax in axes:\r\n        ax.axis('off')\r\n    plt.tight_layout()\r\n    fig.savefig(os.path.join(out_folder, f\"v2_{os.path.splitext(filename)[0]}.png\"), dpi=150)\r\n    plt.close(fig)\r\n\r\nprint(\"Saved to\", out_folder)"
+        }
+    ]
+}
