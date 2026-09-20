@@ -16,15 +16,18 @@ MNIST downloads automatically the first time you run code that needs it. To
 download it now:
 
 ```bash
-python dataset.py
+python src/dataset.py
 ```
 
 ## Training a model
 
 ```bash
-python train.py --model baseline
-python train.py --model lenet
+python src/train.py --model baseline
+python src/train.py --model lenet
 ```
 
 You can also set `--epochs`, `--lr` and `--batch-size`. The best weights are
 saved to `checkpoints/`.
+
+Run every command from the top folder of the project, so `data/`, `checkpoints/`
+and `results/` are always created in the same place.

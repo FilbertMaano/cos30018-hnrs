@@ -46,7 +46,9 @@ def train_one_epoch(model, loader, criterion, optimizer, device):
     return total_loss / len(loader)
 
 
-def train_model(model_name, epochs=10, learning_rate=0.001, batch_size=None):
+def train_model(
+    model_name, epochs=10, learning_rate=0.001, batch_size=None, augment=False
+):
     """Train a model on MNIST and save the best weights to checkpoints/."""
     config.ensure_dirs()
     device = config.get_device()
@@ -56,7 +58,7 @@ def train_model(model_name, epochs=10, learning_rate=0.001, batch_size=None):
     if batch_size is None:
         batch_size = config.DEFAULT_BATCH_SIZE
 
-    train_loader, val_loader, test_loader = dataset.get_dataloaders(batch_size)
+    train_loader, val_loader, test_loader = dataset.get_dataloaders(batch_size, augment)
 
     model = models.MODELS[model_name]().to(device)
     num_params = sum(p.numel() for p in model.parameters())
@@ -66,7 +68,10 @@ def train_model(model_name, epochs=10, learning_rate=0.001, batch_size=None):
 
     # show the settings for this run before training starts
     print(f"model={model_name}  params={num_params:,}  device={device}")
-    print(f"epochs={epochs}  lr={learning_rate}  batch_size={batch_size}\n")
+    print(
+        f"epochs={epochs}  lr={learning_rate}  "
+        f"batch_size={batch_size}  augment={augment}\n"
+    )
 
     # track the best epoch and record metrics along the way
     best_accuracy = 0.0
@@ -101,6 +106,9 @@ def train_model(model_name, epochs=10, learning_rate=0.001, batch_size=None):
         f"test acc {test_accuracy:.4f}  ({training_time:.0f}s)"
     )
 
+    # augmented runs are saved separately so they can be compared
+    checkpoint_name = f"{model_name}_aug" if augment else model_name
+
     # save the weights, history, and other metrics
     torch.save(
         {
@@ -112,7 +120,7 @@ def train_model(model_name, epochs=10, learning_rate=0.001, batch_size=None):
             "training_time": training_time,
             "history": history,
         },
-        os.path.join(config.CHECKPOINT_DIR, f"{model_name}.pt"),
+        os.path.join(config.CHECKPOINT_DIR, f"{checkpoint_name}.pt"),
     )
 
 
@@ -122,9 +130,10 @@ def main():
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--batch-size", type=int, default=None)
+    parser.add_argument("--augment", action="store_true")
     args = parser.parse_args()
 
-    train_model(args.model, args.epochs, args.lr, args.batch_size)
+    train_model(args.model, args.epochs, args.lr, args.batch_size, args.augment)
 
 
 if __name__ == "__main__":
