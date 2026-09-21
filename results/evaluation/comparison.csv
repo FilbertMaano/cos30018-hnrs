@@ -1,0 +1,9 @@
+model,params,epochs,accuracy,errors,seconds
+baseline,101770,10,0.9784,216,27
+baseline_aug,101770,20,0.9785,215,123
+simple_cnn,34826,10,0.9905,95,132
+lenet,61706,10,0.9912,88,61
+lenet_aug,61706,20,0.9916,84,191
+simple_cnn_aug,34826,20,0.9931,69,260
+deep_cnn,288618,10,0.9951,49,228
+deep_cnn_aug,288618,20,0.9954,46,600
