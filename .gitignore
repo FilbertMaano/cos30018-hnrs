@@ -1,6 +1,7 @@
 .venv/
 
-data/
+data/*
+!data/test_images/
 
 __pycache__/
 *.pyc
