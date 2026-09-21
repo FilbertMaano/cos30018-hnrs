@@ -3,13 +3,15 @@ import os
 
 import matplotlib.pyplot as plt
 import torch
-from sklearn.metrics import classification_report
+from sklearn.metrics import classification_report, confusion_matrix
 
 import config
 import dataset
 import models
 
 EVAL_DIR = os.path.join(config.RESULTS_DIR, "evaluation")
+
+DIGITS = list(range(10))
 
 RUNS = {
     "no augmentation": ("", "#2a78d6"),
@@ -68,44 +70,49 @@ def get_predictions(model, loader, device):
     return true_labels, predictions
 
 
-def score_per_class(loader, device):
-    """Calculate precision, recall and F1 for each digit, for every model.
-    Runs the saved weights over the test set and scores each digit separately."""
-    rows = []
+def predict_all(loader, device):
+    """Run every trained model over the test set once.
+    Used for the per-class scores and the confusion matrix."""
+    results = {}
     for architecture in models.MODELS:
         for suffix, _ in RUNS.values():
             name = f"{architecture}{suffix}"
-
-            # load the saved weights and predict all 10,000 test images
             model = build_model(load_checkpoint(name)).to(device)
-            true_labels, predictions = get_predictions(model, loader, device)
+            results[name] = get_predictions(model, loader, device)
 
-            # score for each digit
-            report = classification_report(
-                true_labels,
-                predictions,
-                labels=list(range(10)),
-                output_dict=True,
-                zero_division=0,
+    return results
+
+
+def score_per_class(results):
+    """Calculate precision, recall and F1 for each digit, for every model."""
+    rows = []
+    for name, (true_labels, predictions) in results.items():
+        # score for each digit
+        report = classification_report(
+            true_labels,
+            predictions,
+            labels=DIGITS,
+            output_dict=True,
+            zero_division=0,
+        )
+
+        # one row per digit
+        for digit in DIGITS:
+            scores = report[str(digit)]
+            rows.append(
+                {
+                    "model": name,
+                    "digit": digit,
+                    # of the images it called this digit, how many were right
+                    "precision": round(scores["precision"], 4),
+                    # of the real images of this digit, how many it found
+                    "recall": round(scores["recall"], 4),
+                    # precision and recall balanced into one number
+                    "f1": round(scores["f1-score"], 4),
+                    # how many test images of this digit there are
+                    "support": int(scores["support"]),
+                }
             )
-
-            # one row per digit
-            for digit in range(10):
-                scores = report[str(digit)]
-                rows.append(
-                    {
-                        "model": name,
-                        "digit": digit,
-                        # of the images it called this digit, how many were right
-                        "precision": round(scores["precision"], 4),
-                        # of the real images of this digit, how many it found
-                        "recall": round(scores["recall"], 4),
-                        # precision and recall balanced into one number
-                        "f1": round(scores["f1-score"], 4),
-                        # how many test images of this digit there are
-                        "support": int(scores["support"]),
-                    }
-                )
 
     return rows
 
@@ -116,6 +123,44 @@ def write_csv(rows, path):
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+
+
+def plot_confusion_matrix(name, true_labels, predictions, path):
+    """Show which digits a model mixes up with which."""
+    # rows are the true digit, columns are what the model guessed
+    matrix = confusion_matrix(true_labels, predictions, labels=DIGITS)
+
+    figure, axes = plt.subplots(figsize=(6.5, 6))
+
+    mistakes = matrix.copy()
+    mistakes[DIGITS, DIGITS] = 0
+    top = max(mistakes.max(), 1)
+    axes.imshow(matrix, cmap="Blues", vmax=top)
+
+    for true_digit in DIGITS:
+        for guess in DIGITS:
+            count = matrix[true_digit][guess]
+            if count == 0:
+                continue
+            colour = "white" if count >= top / 2 else "black"
+            axes.text(
+                guess,
+                true_digit,
+                count,
+                ha="center",
+                va="center",
+                fontsize=8,
+                color=colour,
+            )
+
+    axes.set_xticks(DIGITS)
+    axes.set_yticks(DIGITS)
+    axes.set_xlabel("Predicted label")
+    axes.set_ylabel("True label")
+    axes.set_title(f"Confusion matrix: {name}")
+    figure.tight_layout()
+    figure.savefig(path, dpi=150)
+    plt.close(figure)
 
 
 def plot_learning_curves(path):
@@ -170,18 +215,27 @@ def main():
     os.makedirs(EVAL_DIR, exist_ok=True)
 
     # comparison table
-    write_csv(score_models(), os.path.join(EVAL_DIR, "comparison.csv"))
+    rows = score_models()
+    write_csv(rows, os.path.join(EVAL_DIR, "comparison.csv"))
 
-    # per class comparison table
+    # run every model over the test set once, then reuse the predictions
     device = config.get_device()
     _, _, test_loader = dataset.get_dataloaders()
-    write_csv(
-        score_per_class(test_loader, device), os.path.join(EVAL_DIR, "per_class.csv")
+    results = predict_all(test_loader, device)
+
+    # per class comparison table
+    write_csv(score_per_class(results), os.path.join(EVAL_DIR, "per_class.csv"))
+
+    # confusion matrix for the most accurate model
+    best = max(rows, key=lambda row: row["accuracy"])["model"]
+    true_labels, predictions = results[best]
+    plot_confusion_matrix(
+        best, true_labels, predictions, os.path.join(EVAL_DIR, "confusion_matrix.png")
     )
 
     # learning curves
     plot_learning_curves(os.path.join(EVAL_DIR, "learning_curves.png"))
-    print(f"\nsaved to {EVAL_DIR}/")
+    print(f"saved to {EVAL_DIR}/")
 
 
 if __name__ == "__main__":
