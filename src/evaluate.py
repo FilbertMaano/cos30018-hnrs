@@ -3,8 +3,10 @@ import os
 
 import matplotlib.pyplot as plt
 import torch
+from sklearn.metrics import classification_report
 
 import config
+import dataset
 import models
 
 EVAL_DIR = os.path.join(config.RESULTS_DIR, "evaluation")
@@ -22,7 +24,7 @@ def load_checkpoint(name):
 
 
 def score_models():
-    """Collect the numbers train.py recorded for every trained model."""
+    """Get the numbers recorded in checkpoints."""
     rows = []
     for architecture in models.MODELS:
         for suffix, _ in RUNS.values():
@@ -44,8 +46,72 @@ def score_models():
     return sorted(rows, key=lambda row: row["accuracy"])
 
 
-def write_comparison(rows, path):
-    """Save the same table as a csv, so runs can be compared over time."""
+def build_model(checkpoint):
+    """Rebuild a trained model from its saved weights."""
+    model = models.MODELS[checkpoint["model_name"]]()
+    model.load_state_dict(checkpoint["state_dict"])
+    return model
+
+
+def get_predictions(model, loader, device):
+    """Return the true labels and the model's predictions for a dataset."""
+    model.eval()
+    true_labels = []
+    predictions = []
+
+    with torch.no_grad():
+        for images, labels in loader:
+            outputs = model(images.to(device))
+            predictions.extend(outputs.argmax(dim=1).cpu().tolist())
+            true_labels.extend(labels.tolist())
+
+    return true_labels, predictions
+
+
+def score_per_class(loader, device):
+    """Calculate precision, recall and F1 for each digit, for every model.
+    Runs the saved weights over the test set and scores each digit separately."""
+    rows = []
+    for architecture in models.MODELS:
+        for suffix, _ in RUNS.values():
+            name = f"{architecture}{suffix}"
+
+            # load the saved weights and predict all 10,000 test images
+            model = build_model(load_checkpoint(name)).to(device)
+            true_labels, predictions = get_predictions(model, loader, device)
+
+            # score for each digit
+            report = classification_report(
+                true_labels,
+                predictions,
+                labels=list(range(10)),
+                output_dict=True,
+                zero_division=0,
+            )
+
+            # one row per digit
+            for digit in range(10):
+                scores = report[str(digit)]
+                rows.append(
+                    {
+                        "model": name,
+                        "digit": digit,
+                        # of the images it called this digit, how many were right
+                        "precision": round(scores["precision"], 4),
+                        # of the real images of this digit, how many it found
+                        "recall": round(scores["recall"], 4),
+                        # precision and recall balanced into one number
+                        "f1": round(scores["f1-score"], 4),
+                        # how many test images of this digit there are
+                        "support": int(scores["support"]),
+                    }
+                )
+
+    return rows
+
+
+def write_csv(rows, path):
+    """Save a list of rows as a csv."""
     with open(path, "w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
         writer.writeheader()
@@ -103,8 +169,17 @@ def main():
     config.ensure_dirs()
     os.makedirs(EVAL_DIR, exist_ok=True)
 
-    rows = score_models()
-    write_comparison(rows, os.path.join(EVAL_DIR, "comparison.csv"))
+    # comparison table
+    write_csv(score_models(), os.path.join(EVAL_DIR, "comparison.csv"))
+
+    # per class comparison table
+    device = config.get_device()
+    _, _, test_loader = dataset.get_dataloaders()
+    write_csv(
+        score_per_class(test_loader, device), os.path.join(EVAL_DIR, "per_class.csv")
+    )
+
+    # learning curves
     plot_learning_curves(os.path.join(EVAL_DIR, "learning_curves.png"))
     print(f"\nsaved to {EVAL_DIR}/")
 
