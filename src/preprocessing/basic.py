@@ -5,13 +5,7 @@ import numpy as np
 def preprocess_basic(image):
     """
     Basic preprocessing pipeline: grayscale -> resize to 28x28 -> normalize.
-
-    Args:
-        image: input image as a numpy array (can be color or grayscale,
-               any size). This is what cv2.imread() gives you.
-
-    Returns:
-        A 28x28 numpy array of float32 values in range [0, 1].
+    Returns: A 28x28 numpy array of float32 values in range [0, 1].
     """
     # 1. Grayscale (only convert if it's a color image)
     if len(image.shape) == 3:
