@@ -24,7 +24,7 @@ python src/dataset.py
 ```bash
 python src/train.py --model mlp
 python src/train.py --model lenet
-python src/train.py --model simple_cnn
+python src/train.py --model resnet
 python src/train.py --model vgg
 ```
 

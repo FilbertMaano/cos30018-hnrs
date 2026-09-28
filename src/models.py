@@ -49,33 +49,92 @@ class LeNet5(nn.Module):
         return self.classifier(self.features(x))
 
 
-class SimpleCNN(nn.Module):
-    """A modern CNN that uses 3x3 kernels, max pooling and dropout in place
-    of LeNet's 5x5 kernels and average pooling. The reference reports 99.19%
-    test accuracy.
+class ResidualBlock(nn.Module):
+    """Two 3x3 convolutions with a shortcut that skips past them.
 
-    Shapes:  1x28x28 -> conv1 32x26x26 -> pool 32x13x13
-             -> conv2 64x11x11 -> pool 64x5x5 -> flatten 1600
+    The block only learns what to add to its input, not the whole output.
+    """
+
+    def __init__(self, in_channels, out_channels, stride=1):
+        super().__init__()
+        # no bias, because the batch norm straight after already has one
+        self.conv1 = nn.Conv2d(
+            in_channels,
+            out_channels,
+            kernel_size=3,
+            stride=stride,
+            padding=1,
+            bias=False,
+        )
+        self.bn1 = nn.BatchNorm2d(out_channels)
+        self.conv2 = nn.Conv2d(
+            out_channels,
+            out_channels,
+            kernel_size=3,
+            stride=1,
+            padding=1,
+            bias=False,
+        )
+        self.bn2 = nn.BatchNorm2d(out_channels)
+        self.relu = nn.ReLU()
+
+        # the shortcut is added to the output, so it has to be the same shape.
+        # an empty Sequential leaves x alone, a 1x1 convolution resizes it
+        self.shortcut = nn.Sequential()
+        if stride != 1 or in_channels != out_channels:
+            self.shortcut = nn.Sequential(
+                nn.Conv2d(
+                    in_channels,
+                    out_channels,
+                    kernel_size=1,
+                    stride=stride,
+                    bias=False,
+                ),
+                nn.BatchNorm2d(out_channels),
+            )
+
+    def forward(self, x):
+        out = self.relu(self.bn1(self.conv1(x)))
+        out = self.bn2(self.conv2(out))
+        return self.relu(out + self.shortcut(x))  # the skip connection
+
+
+class ResNet(nn.Module):
+    """A ResNet (He et al., 2016) scaled down to 28x28 images.
+
+    Three stages of two residual blocks, doubling the filters each time. The
+    stem is 3x3 instead of the original 7x7, which would shrink 28x28 too far.
+
+    Shapes:  1x28x28 -> stem 16x28x28 -> stage1 16x28x28
+             -> stage2 32x14x14 -> stage3 64x7x7 -> pool 64
     """
 
     def __init__(self, num_classes=10):
         super().__init__()
-        self.features = nn.Sequential(
-            nn.Conv2d(1, 32, kernel_size=3),
+        self.stem = nn.Sequential(
+            nn.Conv2d(1, 16, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(16),
             nn.ReLU(),
-            nn.MaxPool2d(kernel_size=2, stride=2),
-            nn.Conv2d(32, 64, kernel_size=3),
-            nn.ReLU(),
-            nn.MaxPool2d(kernel_size=2, stride=2),
+        )
+        self.stages = nn.Sequential(
+            # stage 1, 28x28
+            ResidualBlock(16, 16),
+            ResidualBlock(16, 16),
+            # stage 2, stride 2 halves it to 14x14
+            ResidualBlock(16, 32, stride=2),
+            ResidualBlock(32, 32),
+            # stage 3, halves it again to 7x7
+            ResidualBlock(32, 64, stride=2),
+            ResidualBlock(64, 64),
         )
         self.classifier = nn.Sequential(
+            nn.AdaptiveAvgPool2d(1),
             nn.Flatten(),
-            nn.Dropout(0.5),
-            nn.Linear(64 * 5 * 5, num_classes),
+            nn.Linear(64, num_classes),
         )
 
     def forward(self, x):
-        return self.classifier(self.features(x))
+        return self.classifier(self.stages(self.stem(x)))
 
 
 class VGG(nn.Module):
@@ -132,6 +191,6 @@ class VGG(nn.Module):
 MODELS = {
     "mlp": MLP,
     "lenet": LeNet5,
-    "simple_cnn": SimpleCNN,
+    "resnet": ResNet,
     "vgg": VGG,
 }
