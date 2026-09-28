@@ -22,10 +22,10 @@ python src/dataset.py
 ## Training a model
 
 ```bash
-python src/train.py --model baseline
+python src/train.py --model mlp
 python src/train.py --model lenet
 python src/train.py --model simple_cnn
-python src/train.py --model deep_cnn
+python src/train.py --model vgg
 ```
 
 You can also set `--epochs`, `--lr` and `--batch-size`. The best weights are
@@ -37,10 +37,10 @@ saved to `checkpoints/`.
 model sees slightly different digits each epoch:
 
 ```bash
-python src/train.py --model deep_cnn --augment --epochs 20
+python src/train.py --model vgg --augment --epochs 20
 ```
 
-Augmented runs are saved separately, for example `checkpoints/deep_cnn_aug.pt`,
+Augmented runs are saved separately, for example `checkpoints/vgg_aug.pt`,
 so they can be compared against the plain ones.
 
 ## Evaluating the models

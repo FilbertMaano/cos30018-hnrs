@@ -126,7 +126,7 @@ def train_model(
 
 def main():
     parser = argparse.ArgumentParser(description="Train a model on MNIST.")
-    parser.add_argument("--model", choices=list(models.MODELS), default="baseline")
+    parser.add_argument("--model", choices=list(models.MODELS), default="mlp")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--batch-size", type=int, default=None)

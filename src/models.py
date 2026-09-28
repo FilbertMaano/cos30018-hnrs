@@ -3,7 +3,7 @@ import torch.nn as nn
 import config
 
 
-class BaselineMLP(nn.Module):
+class MLP(nn.Module):
     """A simple fully-connected network. No convolutions, no idea it's an image."""
 
     def __init__(self, num_classes=10, hidden_size=128):
@@ -78,7 +78,7 @@ class SimpleCNN(nn.Module):
         return self.classifier(self.features(x))
 
 
-class DeepCNN(nn.Module):
+class VGG(nn.Module):
     """A VGG-style CNN (Simonyan and Zisserman, 2015) scaled down to 28x28.
 
     Stacks 3x3 convolutions into blocks and doubles the filters after each
@@ -130,8 +130,8 @@ class DeepCNN(nn.Module):
 
 
 MODELS = {
-    "baseline": BaselineMLP,
+    "mlp": MLP,
     "lenet": LeNet5,
     "simple_cnn": SimpleCNN,
-    "deep_cnn": DeepCNN,
+    "vgg": VGG,
 }
