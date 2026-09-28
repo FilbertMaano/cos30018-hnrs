@@ -11,8 +11,6 @@ import models
 
 EVAL_DIR = os.path.join(config.RESULTS_DIR, "evaluation")
 
-DIGITS = list(range(10))
-
 RUNS = {
     "no augmentation": ("", "#2a78d6"),
     "with augmentation": ("_aug", "#eb6834"),
@@ -84,25 +82,27 @@ def predict_all(loader, device):
 
 
 def score_per_class(results):
-    """Calculate precision, recall and F1 for each digit, for every model."""
+    """Calculate precision, recall and F1 for each class, for every model."""
     rows = []
     for name, (true_labels, predictions) in results.items():
-        # score for each digit
+        classes = sorted(set(true_labels))
+
+        # score for each class
         report = classification_report(
             true_labels,
             predictions,
-            labels=DIGITS,
+            labels=classes,
             output_dict=True,
             zero_division=0,
         )
 
-        # one row per digit
-        for digit in DIGITS:
-            scores = report[str(digit)]
+        # one row per class
+        for label in classes:
+            scores = report[str(label)]
             rows.append(
                 {
                     "model": name,
-                    "digit": digit,
+                    "class": label,
                     # of the images it called this digit, how many were right
                     "precision": round(scores["precision"], 4),
                     # of the real images of this digit, how many it found
@@ -126,26 +126,30 @@ def write_csv(rows, path):
 
 
 def plot_confusion_matrix(name, true_labels, predictions, path):
-    """Show which digits a model mixes up with which."""
-    # rows are the true digit, columns are what the model guessed
-    matrix = confusion_matrix(true_labels, predictions, labels=DIGITS)
+    """Show which classes a model mixes up with which."""
+    # rows are the true class, columns are what the model guessed
+    classes = sorted(set(true_labels))
+    matrix = confusion_matrix(true_labels, predictions, labels=classes)
+    positions = range(len(classes))
 
-    figure, axes = plt.subplots(figsize=(6.5, 6))
+    # a 16 class grid needs more room than a 10 class one
+    side = 5 + len(classes) * 0.15
+    figure, axes = plt.subplots(figsize=(side + 0.5, side))
 
     mistakes = matrix.copy()
-    mistakes[DIGITS, DIGITS] = 0
+    mistakes[positions, positions] = 0
     top = max(mistakes.max(), 1)
     axes.imshow(matrix, cmap="Blues", vmax=top)
 
-    for true_digit in DIGITS:
-        for guess in DIGITS:
-            count = matrix[true_digit][guess]
+    for row in positions:
+        for column in positions:
+            count = matrix[row][column]
             if count == 0:
                 continue
             colour = "white" if count >= top / 2 else "black"
             axes.text(
-                guess,
-                true_digit,
+                column,
+                row,
                 count,
                 ha="center",
                 va="center",
@@ -153,8 +157,8 @@ def plot_confusion_matrix(name, true_labels, predictions, path):
                 color=colour,
             )
 
-    axes.set_xticks(DIGITS)
-    axes.set_yticks(DIGITS)
+    axes.set_xticks(positions, classes)
+    axes.set_yticks(positions, classes)
     axes.set_xlabel("Predicted label")
     axes.set_ylabel("True label")
     axes.set_title(f"Confusion matrix: {name}")
