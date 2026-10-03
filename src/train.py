@@ -53,6 +53,7 @@ def train_model(
     learning_rate=0.001,
     batch_size=None,
     augment=False,
+    lr_schedule=False,
 ):
     """Train a model and save the best weights to checkpoints/<dataset>/."""
     config.ensure_dirs()
@@ -74,12 +75,18 @@ def train_model(
     criterion = nn.CrossEntropyLoss()  # standard loss for multi-class classification
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
 
+    # lower the learning rate smoothly towards zero, so the last epochs settle
+    # instead of bouncing around the best weights
+    scheduler = None
+    if lr_schedule:
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+
     # show the settings for this run before training starts
     print(f"model={model_name}  dataset={dataset_name}  params={num_params:,}")
     print(f"device={device}  classes={len(classes)}")
     print(
         f"epochs={epochs}  lr={learning_rate}  "
-        f"batch_size={batch_size}  augment={augment}\n"
+        f"batch_size={batch_size}  augment={augment}  lr_schedule={lr_schedule}\n"
     )
 
     # track the best epoch and record metrics along the way
@@ -92,6 +99,9 @@ def train_model(
     for epoch in range(1, epochs + 1):
         train_loss = train_one_epoch(model, train_loader, criterion, optimizer, device)
         val_accuracy = compute_accuracy(model, val_loader, device)
+
+        if scheduler is not None:
+            scheduler.step()
 
         history.append(
             {"epoch": epoch, "train_loss": train_loss, "val_accuracy": val_accuracy}
@@ -115,8 +125,11 @@ def train_model(
         f"test acc {test_accuracy:.4f}  ({training_time:.0f}s)"
     )
 
-    # augmented runs are saved separately so they can be compared
-    checkpoint_name = f"{model_name}_aug" if augment else model_name
+    # each setting is saved separately so the runs can be compared, for
+    # example vgg.pt, vgg_aug.pt and vgg_aug_lr.pt
+    checkpoint_name = (
+        model_name + ("_aug" if augment else "") + ("_lr" if lr_schedule else "")
+    )
     folder = os.path.join(config.CHECKPOINT_DIR, dataset_name)
     os.makedirs(folder, exist_ok=True)
 
@@ -127,6 +140,7 @@ def train_model(
             "dataset_name": dataset_name,
             "classes": classes,
             "augment": augment,
+            "lr_schedule": lr_schedule,
             "random_seed": config.RANDOM_SEED,
             "state_dict": best_state,
             "val_accuracy": best_accuracy,
@@ -147,10 +161,17 @@ def main():
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--batch-size", type=int, default=None)
     parser.add_argument("--augment", action="store_true")
+    parser.add_argument("--lr-schedule", action="store_true")
     args = parser.parse_args()
 
     train_model(
-        args.model, args.dataset, args.epochs, args.lr, args.batch_size, args.augment
+        args.model,
+        args.dataset,
+        args.epochs,
+        args.lr,
+        args.batch_size,
+        args.augment,
+        args.lr_schedule,
     )
 
 

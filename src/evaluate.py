@@ -14,7 +14,18 @@ EVAL_DIR = os.path.join(config.RESULTS_DIR, "evaluation")
 RUNS = {
     "no augmentation": ("", "#2a78d6"),
     "with augmentation": ("_aug", "#eb6834"),
+    "augmentation + schedule": ("_aug_lr", "#1baf7a"),
 }
+
+
+def has_checkpoint(dataset_name, name):
+    """Whether this run was trained for this dataset.
+
+    Not every setting is used on every dataset, so a missing file means that
+    run was simply never done, not that something is wrong.
+    """
+    path = os.path.join(config.CHECKPOINT_DIR, dataset_name, f"{name}.pt")
+    return os.path.isfile(path)
 
 
 def load_checkpoint(dataset_name, name):
@@ -29,6 +40,8 @@ def score_models(dataset_name, test_size):
     for architecture in models.MODELS:
         for suffix, _ in RUNS.values():
             name = f"{architecture}{suffix}"
+            if not has_checkpoint(dataset_name, name):
+                continue
             checkpoint = load_checkpoint(dataset_name, name)
             accuracy = checkpoint["test_accuracy"]
             rows.append(
@@ -76,6 +89,8 @@ def predict_all(dataset_name, loader, device):
     for architecture in models.MODELS:
         for suffix, _ in RUNS.values():
             name = f"{architecture}{suffix}"
+            if not has_checkpoint(dataset_name, name):
+                continue
             model = build_model(load_checkpoint(dataset_name, name), dataset_name).to(
                 device
             )
@@ -184,6 +199,8 @@ def plot_learning_curves(dataset_name, path):
         loss_axes, accuracy_axes = axes[0][column], axes[1][column]
 
         for label, (suffix, colour) in RUNS.items():
+            if not has_checkpoint(dataset_name, f"{architecture}{suffix}"):
+                continue
             # get numbers from checkpoints
             history = load_checkpoint(dataset_name, f"{architecture}{suffix}")[
                 "history"
