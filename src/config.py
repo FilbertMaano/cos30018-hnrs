@@ -3,6 +3,7 @@ import os
 import torch
 
 DATA_DIR = "data"
+MATH_SYMBOLS_DIR = os.path.join(DATA_DIR, "math_symbols")
 CHECKPOINT_DIR = "checkpoints"
 RESULTS_DIR = "results"
 IMAGE_SIZE = 28
