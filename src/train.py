@@ -3,7 +3,7 @@ import os
 import time
 
 import torch
-import torch.nn as nn
+from torch import nn
 
 import config
 import dataset
@@ -47,9 +47,14 @@ def train_one_epoch(model, loader, criterion, optimizer, device):
 
 
 def train_model(
-    model_name, epochs=10, learning_rate=0.001, batch_size=None, augment=False
+    model_name,
+    dataset_name="mnist",
+    epochs=10,
+    learning_rate=0.001,
+    batch_size=None,
+    augment=False,
 ):
-    """Train a model on MNIST and save the best weights to checkpoints/."""
+    """Train a model and save the best weights to checkpoints/<dataset>/."""
     config.ensure_dirs()
     device = config.get_device()
 
@@ -58,23 +63,27 @@ def train_model(
     if batch_size is None:
         batch_size = config.DEFAULT_BATCH_SIZE
 
-    train_loader, val_loader, test_loader = dataset.get_dataloaders(batch_size, augment)
+    train_loader, val_loader, test_loader = dataset.get_dataloaders(
+        batch_size=batch_size, augment=augment, dataset_name=dataset_name
+    )
 
-    model = models.MODELS[model_name]().to(device)
+    classes = dataset.CLASSES[dataset_name]
+    model = models.MODELS[model_name](num_classes=len(classes)).to(device)
     num_params = sum(p.numel() for p in model.parameters())
 
     criterion = nn.CrossEntropyLoss()  # standard loss for multi-class classification
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
 
     # show the settings for this run before training starts
-    print(f"model={model_name}  params={num_params:,}  device={device}")
+    print(f"model={model_name}  dataset={dataset_name}  params={num_params:,}")
+    print(f"device={device}  classes={len(classes)}")
     print(
         f"epochs={epochs}  lr={learning_rate}  "
         f"batch_size={batch_size}  augment={augment}\n"
     )
 
     # track the best epoch and record metrics along the way
-    best_accuracy = 0.0
+    best_accuracy = -1.0
     best_state = None
     history = []
 
@@ -108,11 +117,17 @@ def train_model(
 
     # augmented runs are saved separately so they can be compared
     checkpoint_name = f"{model_name}_aug" if augment else model_name
+    folder = os.path.join(config.CHECKPOINT_DIR, dataset_name)
+    os.makedirs(folder, exist_ok=True)
 
     # save the weights, history, and other metrics
     torch.save(
         {
             "model_name": model_name,
+            "dataset_name": dataset_name,
+            "classes": classes,
+            "augment": augment,
+            "random_seed": config.RANDOM_SEED,
             "state_dict": best_state,
             "val_accuracy": best_accuracy,
             "test_accuracy": test_accuracy,
@@ -120,20 +135,23 @@ def train_model(
             "training_time": training_time,
             "history": history,
         },
-        os.path.join(config.CHECKPOINT_DIR, f"{checkpoint_name}.pt"),
+        os.path.join(folder, f"{checkpoint_name}.pt"),
     )
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train a model on MNIST.")
+    parser = argparse.ArgumentParser(description="Train a model.")
     parser.add_argument("--model", choices=list(models.MODELS), default="mlp")
+    parser.add_argument("--dataset", choices=list(dataset.CLASSES), default="mnist")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--batch-size", type=int, default=None)
     parser.add_argument("--augment", action="store_true")
     args = parser.parse_args()
 
-    train_model(args.model, args.epochs, args.lr, args.batch_size, args.augment)
+    train_model(
+        args.model, args.dataset, args.epochs, args.lr, args.batch_size, args.augment
+    )
 
 
 if __name__ == "__main__":

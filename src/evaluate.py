@@ -17,19 +17,19 @@ RUNS = {
 }
 
 
-def load_checkpoint(name):
+def load_checkpoint(dataset_name, name):
     """Load everything train.py saved for one model."""
-    path = os.path.join(config.CHECKPOINT_DIR, f"{name}.pt")
+    path = os.path.join(config.CHECKPOINT_DIR, dataset_name, f"{name}.pt")
     return torch.load(path, map_location="cpu")
 
 
-def score_models():
+def score_models(dataset_name):
     """Get the numbers recorded in checkpoints."""
     rows = []
     for architecture in models.MODELS:
         for suffix, _ in RUNS.values():
             name = f"{architecture}{suffix}"
-            checkpoint = load_checkpoint(name)
+            checkpoint = load_checkpoint(dataset_name, name)
             accuracy = checkpoint["test_accuracy"]
             rows.append(
                 {
@@ -68,14 +68,14 @@ def get_predictions(model, loader, device):
     return true_labels, predictions
 
 
-def predict_all(loader, device):
+def predict_all(dataset_name, loader, device):
     """Run every trained model over the test set once.
     Used for the per-class scores and the confusion matrix."""
     results = {}
     for architecture in models.MODELS:
         for suffix, _ in RUNS.values():
             name = f"{architecture}{suffix}"
-            model = build_model(load_checkpoint(name)).to(device)
+            model = build_model(load_checkpoint(dataset_name, name)).to(device)
             results[name] = get_predictions(model, loader, device)
 
     return results
@@ -167,7 +167,7 @@ def plot_confusion_matrix(name, true_labels, predictions, path):
     plt.close(figure)
 
 
-def plot_learning_curves(path):
+def plot_learning_curves(dataset_name, path):
     """Plot training loss and validation accuracy against epoch, one column
     per architecture, so the training runs can be compared side by side."""
     architectures = list(models.MODELS)
@@ -182,7 +182,9 @@ def plot_learning_curves(path):
 
         for label, (suffix, colour) in RUNS.items():
             # get numbers from checkpoints
-            history = load_checkpoint(f"{architecture}{suffix}")["history"]
+            history = load_checkpoint(dataset_name, f"{architecture}{suffix}")[
+                "history"
+            ]
             epochs = [point["epoch"] for point in history]
             losses = [point["train_loss"] for point in history]
             accuracies = [point["val_accuracy"] for point in history]
@@ -214,32 +216,43 @@ def plot_learning_curves(path):
     plt.close(figure)
 
 
-def main():
-    config.ensure_dirs()
-    os.makedirs(EVAL_DIR, exist_ok=True)
+def evaluate_dataset(dataset_name, device):
+    """Write the table, the per-class scores and the charts for one dataset."""
+    out = os.path.join(EVAL_DIR, dataset_name)
+    os.makedirs(out, exist_ok=True)
 
     # comparison table
-    rows = score_models()
-    write_csv(rows, os.path.join(EVAL_DIR, "comparison.csv"))
+    rows = score_models(dataset_name)
+    write_csv(rows, os.path.join(out, "comparison.csv"))
 
     # run every model over the test set once, then reuse the predictions
-    device = config.get_device()
     _, _, test_loader = dataset.get_dataloaders()
-    results = predict_all(test_loader, device)
+    results = predict_all(dataset_name, test_loader, device)
 
     # per class comparison table
-    write_csv(score_per_class(results), os.path.join(EVAL_DIR, "per_class.csv"))
+    write_csv(score_per_class(results), os.path.join(out, "per_class.csv"))
 
     # confusion matrix for the most accurate model
     best = max(rows, key=lambda row: row["accuracy"])["model"]
     true_labels, predictions = results[best]
     plot_confusion_matrix(
-        best, true_labels, predictions, os.path.join(EVAL_DIR, "confusion_matrix.png")
+        best, true_labels, predictions, os.path.join(out, "confusion_matrix.png")
     )
 
     # learning curves
-    plot_learning_curves(os.path.join(EVAL_DIR, "learning_curves.png"))
-    print(f"saved to {EVAL_DIR}/")
+    plot_learning_curves(dataset_name, os.path.join(out, "learning_curves.png"))
+    print(f"saved to {out}/")
+
+
+def main():
+    config.ensure_dirs()
+    device = config.get_device()
+
+    # evaluate every dataset that has been trained
+    for dataset_name in sorted(dataset.CLASSES):
+        folder = os.path.join(config.CHECKPOINT_DIR, dataset_name)
+        if os.path.isdir(folder):
+            evaluate_dataset(dataset_name, device)
 
 
 if __name__ == "__main__":
