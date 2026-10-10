@@ -10,6 +10,7 @@ from torchvision import datasets
 
 import config
 import dataset
+import preprocess
 from preprocess import INK_THRESHOLD
 
 OUT_DIR = config.SEGMENTATION_DIR
@@ -194,6 +195,27 @@ def build_split(split, chooser):
     }
 
 
+def cut_symbols(saved):
+    """Cut every symbol out of the canvases, for the classifier to train on."""
+    classes = dataset.CLASSES["math_symbols"]
+    images = []
+    labels = []
+    for image, boxes, text in zip(
+        saved["images"].numpy(), saved["boxes"], saved["texts"]
+    ):
+        crops = preprocess.crop_symbols(image, boxes)
+        # skip the canvas if a symbol was too faint to cut out
+        if len(crops) != len(text):
+            continue
+        images += crops
+        labels += [classes.index(symbol) for symbol in text]
+
+    return {
+        "images": torch.from_numpy(np.stack(images)),
+        "labels": torch.tensor(labels),
+    }
+
+
 def save_samples(saved, path, count=8):
     """Save a few canvases with their boxes."""
     figure, axes = plt.subplots(count, 1, figsize=(6, count * 0.9))
@@ -232,6 +254,12 @@ def main():
             f"{saved['touching'].float().mean():.0%} with touching symbols, "
             f"{saved['noisy'].float().mean():.0%} noisy"
         )
+
+        # only the training canvases are cut up, the test ones stay unseen
+        if split == "train":
+            crops = cut_symbols(saved)
+            torch.save(crops, os.path.join(OUT_DIR, "crops.pt"))
+            print(f"cut {len(crops['labels'])} symbols out for the classifier")
 
     # a few test canvases, the last split made
     samples = os.path.join(config.RESULTS_DIR, "segmentation_samples.png")

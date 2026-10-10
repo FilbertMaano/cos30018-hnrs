@@ -14,15 +14,17 @@ CLASSES = {
 }
 
 
-class Operators(Dataset):
-    """The six operator images built by prepare_math_symbols.py.
+class SavedSymbols(Dataset):
+    """28x28 symbol images saved by prepare_math_symbols.py or
+    prepare_segmentation.py.
 
-    Returns a PIL image and a label, the same as torchvision's MNIST, so both
-    datasets can share the same transforms.
+    Returns a PIL image and a label, the same as torchvision's MNIST, so they
+    can share the same transforms.
     """
 
-    def __init__(self, split, transform):
-        path = os.path.join(config.MATH_SYMBOLS_DIR, f"{split}.pt")
+    def __init__(self, path, transform):
+        if not os.path.isfile(path):
+            raise SystemExit(f"{path} is missing, see the README for the data steps")
         saved = torch.load(path, weights_only=True)
         self.images = saved["images"]
         self.labels = saved["labels"]
@@ -59,15 +61,23 @@ def build_set(dataset_name, split, transform):
     """Build the training or test set for one dataset.
 
     The digits always come from MNIST. The math_symbols dataset adds the six
-    operators on top, which take labels 10 to 15.
+    operators on top, which take labels 10 to 15, and its training set also
+    has the symbols cut out of the expressions.
     """
     mnist = datasets.MNIST(
         config.DATA_DIR, train=(split == "train"), download=True, transform=transform
     )
-    if dataset_name == "math_symbols":
-        return ConcatDataset([mnist, Operators(split, transform)])
+    if dataset_name == "mnist":
+        return mnist
 
-    return mnist
+    parts = [
+        mnist,
+        SavedSymbols(os.path.join(config.MATH_SYMBOLS_DIR, f"{split}.pt"), transform),
+    ]
+    if split == "train":
+        crops = os.path.join(config.SEGMENTATION_DIR, "crops.pt")
+        parts.append(SavedSymbols(crops, transform))
+    return ConcatDataset(parts)
 
 
 def get_dataloaders(batch_size=None, augment=False, dataset_name="mnist"):

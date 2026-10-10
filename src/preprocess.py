@@ -1,5 +1,6 @@
 import numpy as np
 from PIL import Image
+from skimage.filters import threshold_otsu
 
 import config
 
@@ -32,3 +33,21 @@ def center_like_mnist(pixels):
         ((config.IMAGE_SIZE - size[0]) // 2, (config.IMAGE_SIZE - size[1]) // 2),
     )
     return np.array(canvas)
+
+
+def crop_symbols(image, boxes):
+    """Cut each box out of the image as a 28x28 MNIST-style crop.
+
+    A box with no writing in it is skipped.
+    """
+    crops = []
+    for x0, y0, x1, y1 in boxes:
+        pixels = image[y0:y1, x0:x1]
+        # blank the background, cutting just under Otsu's threshold to keep the
+        # soft edges of the strokes
+        if pixels.max() > pixels.min():
+            pixels = np.where(pixels > 0.8 * threshold_otsu(pixels), pixels, 0)
+        crop = center_like_mnist(pixels.astype(np.uint8))
+        if crop is not None:
+            crops.append(crop)
+    return crops
