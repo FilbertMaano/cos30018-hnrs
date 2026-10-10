@@ -4,9 +4,11 @@ import torch
 
 DATA_DIR = "data"
 MATH_SYMBOLS_DIR = os.path.join(DATA_DIR, "math_symbols")
+SEGMENTATION_DIR = os.path.join(DATA_DIR, "segmentation")
 CHECKPOINT_DIR = "checkpoints"
 RESULTS_DIR = "results"
 IMAGE_SIZE = 28
+CANVAS_HEIGHT, CANVAS_WIDTH = 64, 256  # room for up to 10 symbols on one line
 
 DEFAULT_BATCH_SIZE = 64
 RANDOM_SEED = 42
