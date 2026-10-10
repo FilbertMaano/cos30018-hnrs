@@ -38,19 +38,26 @@ class SavedSymbols(Dataset):
         return self.transform(image), int(self.labels[index])
 
 
+def thicken(image):
+    """Make every stroke about two pixels wider, like a thicker pen."""
+    return torch.nn.functional.max_pool2d(image, kernel_size=3, stride=1, padding=1)
+
+
 def get_transforms(augment=False):
     """Prepare images, augment training images if requested."""
     transform = transforms.ToTensor()  # scales pixels from 0-255 to 0.0-1.0
 
     train_transform = transform
     if augment:
-        # data augmentation, slight rotations, shifts, and zoom
         train_transform = transforms.Compose(
             [
+                # slight rotations, shifts, and zoom
                 transforms.RandomAffine(
                     degrees=10, translate=(0.1, 0.1), scale=(0.9, 1.1)
                 ),
                 transform,
+                # half the time a thicker pen, so pen width is not a clue
+                transforms.RandomApply([transforms.Lambda(thicken)], p=0.5),
             ]
         )
 
