@@ -29,7 +29,7 @@ def has_checkpoint(dataset_name, name):
 
 
 def load_checkpoint(dataset_name, name):
-    """Load everything train.py saved for one model."""
+    """Load everything train_classifier.py saved for one model."""
     path = os.path.join(config.CHECKPOINT_DIR, dataset_name, f"{name}.pt")
     return torch.load(path, map_location="cpu")
 
