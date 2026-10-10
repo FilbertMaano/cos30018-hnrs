@@ -19,7 +19,7 @@ from preprocess import INK_THRESHOLD, center_like_mnist
 # dataset alone
 XAINANO = {"(": "(", ")": ")", "+": "+", "-": "-", "times": "×"}
 SAGYAM = {"add": "+", "sub": "-", "mul": "×", "div": "÷"}
-HASYV2 = {"+": "+", "-": "-", "\\times": "×", "\\div": "÷"}
+HASYV2 = {"+": "+", "-": "-", "\\times": "×", "\\div": "÷", "\\ast": "×"}
 
 # xainano's "div" folder is left out, about half of it is forward slashes
 
