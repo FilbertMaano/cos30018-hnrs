@@ -12,6 +12,7 @@ from sklearn.model_selection import train_test_split
 
 import config
 import dataset
+from preprocess import INK_THRESHOLD, center_like_mnist
 
 # each source names its folders differently, so map them onto our symbols.
 # every symbol uses every source that has it, so no class comes from one
@@ -23,13 +24,11 @@ HASYV2 = {"+": "+", "-": "-", "\\times": "×", "\\div": "÷"}
 # xainano's "div" folder is left out, about half of it is forward slashes
 
 OUT_DIR = config.MATH_SYMBOLS_DIR
-BOX_SIZE = 20  # MNIST fits each digit into a 20x20 box inside a 28x28 image
-INK_THRESHOLD = 50  # brighter than this counts as writing, not background
 IMAGE_TYPES = (".jpg", ".jpeg", ".png", ".bmp")
 
 
 def to_mnist_style(path):
-    """Crop to the writing and centre it in a 28x28 image, the way MNIST is."""
+    """Load an image and centre its writing in a 28x28 image, the way MNIST is."""
     pixels = np.array(Image.open(path).convert("L"))
 
     # the border is background, so a bright border means dark writing on light
@@ -38,30 +37,7 @@ def to_mnist_style(path):
     if border.mean() > 127:
         pixels = 255 - pixels
 
-    # crop to the writing, so the symbol fills the frame like an MNIST digit
-    rows, columns = np.where(pixels > INK_THRESHOLD)
-    if len(rows) == 0:
-        return None  # a blank image, nothing to keep
-    pixels = pixels[rows.min() : rows.max() + 1, columns.min() : columns.max() + 1]
-
-    # scale the longer side to 20 pixels, keeping the symbol's shape
-    height, width = pixels.shape
-    scale = BOX_SIZE / max(height, width)
-    size = (max(1, round(width * scale)), max(1, round(height * scale)))
-    resized = np.array(Image.fromarray(pixels).resize(size, Image.LANCZOS))
-
-    # shrinking fades a thin stroke to grey, and by how much depends on the pen
-    # width in the original. Brightening evens that out between the sources.
-    resized = (resized * (255.0 / max(resized.max(), 1))).clip(0, 255)
-    resized = Image.fromarray(resized.astype(np.uint8))
-
-    # paste it into the middle of a blank 28x28 image
-    canvas = Image.new("L", (config.IMAGE_SIZE, config.IMAGE_SIZE), 0)
-    canvas.paste(
-        resized,
-        ((config.IMAGE_SIZE - size[0]) // 2, (config.IMAGE_SIZE - size[1]) // 2),
-    )
-    return np.array(canvas)
+    return center_like_mnist(pixels)
 
 
 def find_source_files():
