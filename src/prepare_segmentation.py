@@ -1,7 +1,6 @@
 import os
 import random
 
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from PIL import Image
@@ -216,26 +215,6 @@ def cut_symbols(saved):
     }
 
 
-def save_samples(saved, path, count=8):
-    """Save a few canvases with their boxes."""
-    figure, axes = plt.subplots(count, 1, figsize=(6, count * 0.9))
-    for row, panel in enumerate(axes):
-        panel.imshow(saved["images"][row], cmap="gray", vmin=0, vmax=255)
-        for x0, y0, x1, y1 in saved["boxes"][row]:
-            # boxes run along pixel edges
-            panel.add_patch(
-                plt.Rectangle(
-                    (x0 - 0.5, y0 - 0.5), x1 - x0, y1 - y0, fill=False, color="red"
-                )
-            )
-        panel.set_title(saved["texts"][row], loc="left", fontsize=8)
-        panel.axis("off")
-
-    figure.tight_layout()
-    figure.savefig(path, dpi=150)
-    plt.close(figure)
-
-
 def main():
     config.ensure_dirs()
     if not os.path.isfile(os.path.join(config.MATH_SYMBOLS_DIR, "train.pt")):
@@ -261,10 +240,7 @@ def main():
             torch.save(crops, os.path.join(OUT_DIR, "crops.pt"))
             print(f"cut {len(crops['labels'])} symbols out for the classifier")
 
-    # a few test canvases, the last split made
-    samples = os.path.join(config.RESULTS_DIR, "segmentation_samples.png")
-    save_samples(saved, samples)
-    print(f"saved to {OUT_DIR}/, sample canvases in {samples}")
+    print(f"saved to {OUT_DIR}/")
 
 
 if __name__ == "__main__":

@@ -2,9 +2,7 @@ import collections
 import csv
 import hashlib
 import os
-import random
 
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from PIL import Image
@@ -129,34 +127,6 @@ def split_and_save(images, labels):
     return {"train": train, "test": test}
 
 
-def save_samples(images, labels, path):
-    """Save a few images of each symbol, so the conversion can be checked by eye."""
-    # picked at random, because the files are read one source at a time and the
-    # first few of each symbol would all come from the same dataset
-    chooser = random.Random(config.RANDOM_SEED)
-    found = sorted(set(labels))
-    columns = 8
-    figure, axes = plt.subplots(
-        len(found), columns, figsize=(columns, len(found)), squeeze=False
-    )
-
-    for row, label in enumerate(found):
-        rows_for_label = [i for i, value in enumerate(labels) if value == label]
-        picks = chooser.sample(rows_for_label, min(columns, len(rows_for_label)))
-        for column in range(columns):
-            panel = axes[row][column]
-            panel.axis("off")
-            if column < len(picks):
-                panel.imshow(images[picks[column]], cmap="gray", vmin=0, vmax=255)
-        axes[row][0].set_title(
-            dataset.CLASSES["math_symbols"][label], loc="left", fontsize=9
-        )
-
-    figure.tight_layout()
-    figure.savefig(path, dpi=150)
-    plt.close(figure)
-
-
 def make_symbol_folder():
     """Fill data/symbol_folder with 20 test images of each symbol.
 
@@ -209,10 +179,6 @@ def main():
         f"\ntrain={len(splits['train'])}  test={len(splits['test'])}  "
         f"saved to {OUT_DIR}/"
     )
-
-    samples = os.path.join(config.RESULTS_DIR, "math_symbols_samples.png")
-    save_samples(images, labels, samples)
-    print(f"sample images saved to {samples}")
 
     make_symbol_folder()
     print(f"single-symbol images saved to {config.SYMBOL_FOLDER}/")
