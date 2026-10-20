@@ -9,6 +9,7 @@ import numpy as np
 import torch
 from PIL import Image
 from sklearn.model_selection import train_test_split
+from torchvision import datasets
 
 import config
 import dataset
@@ -156,6 +157,25 @@ def save_samples(images, labels, path):
     plt.close(figure)
 
 
+def make_symbol_folder():
+    """Fill data/symbol_folder with 20 test images of each symbol.
+
+    The app builds numbers and expressions from these images. Test images
+    only, so the models have never seen them.
+    """
+    mnist = datasets.MNIST(config.DATA_DIR, train=False, download=True)
+    operators = torch.load(os.path.join(OUT_DIR, "test.pt"))
+    images = torch.cat([mnist.data, operators["images"]]).numpy()
+    labels = torch.cat([mnist.targets, operators["labels"]]).numpy()
+
+    # one subfolder per symbol, such as data/symbol_folder/7/
+    for label, symbol in enumerate(dataset.CLASSES["math_symbols"]):
+        folder = os.path.join(config.SYMBOL_FOLDER, symbol)
+        os.makedirs(folder, exist_ok=True)
+        for number, index in enumerate(np.flatnonzero(labels == label)[:20]):
+            Image.fromarray(images[index]).save(os.path.join(folder, f"{number}.png"))
+
+
 def main():
     config.ensure_dirs()
     classes = dataset.CLASSES["math_symbols"]
@@ -193,6 +213,9 @@ def main():
     samples = os.path.join(config.RESULTS_DIR, "math_symbols_samples.png")
     save_samples(images, labels, samples)
     print(f"sample images saved to {samples}")
+
+    make_symbol_folder()
+    print(f"single-symbol images saved to {config.SYMBOL_FOLDER}/")
 
 
 if __name__ == "__main__":

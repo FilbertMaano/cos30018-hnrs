@@ -5,6 +5,7 @@ import torch
 DATA_DIR = "data"
 MATH_SYMBOLS_DIR = os.path.join(DATA_DIR, "math_symbols")
 SEGMENTATION_DIR = os.path.join(DATA_DIR, "segmentation")
+SYMBOL_FOLDER = os.path.join(DATA_DIR, "symbol_folder")  # single-symbol images
 CHECKPOINT_DIR = "checkpoints"
 RESULTS_DIR = "results"
 IMAGE_SIZE = 28
