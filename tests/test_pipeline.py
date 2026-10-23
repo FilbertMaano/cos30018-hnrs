@@ -3,6 +3,7 @@ import sys
 
 import numpy as np
 import torch
+from PIL import Image
 from torchvision import datasets
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,13 +35,12 @@ def test_reads_a_number():
 
 
 def test_works_out_an_expression():
-    # a test canvas of 22-46, as dark writing on white paper
-    test = torch.load("data/segmentation/test.pt", weights_only=True)
-    paper = 255 - test["images"][6].numpy()
+    # a photo of 12+30 from the team's test photos
+    photo = np.array(Image.open("data/test_images/e2.jpg"))
 
-    result = read(paper)
-    assert result["text"] == "22-46"
-    assert result["value"] == -24
+    result = read(photo)
+    assert result["text"] == "12+30"
+    assert result["value"] == 42
 
 
 def test_blank_image_reads_nothing():
