@@ -1,5 +1,8 @@
 # cos30018-hnrs
 
+Handwritten Number Recognition System (HNRS). It recognises a handwritten number
+or arithmetic expression on one line, such as `26-3×(17-4)`, and evaluates it.
+
 ## Setup
 
 ```bash
@@ -8,9 +11,29 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+The trained model checkpoints are in `checkpoints/`.
+
+## App
+
+```bash
+python src/app.py
+```
+
+Open the local URL it prints, select a classifier, then give an input image in
+one of three tabs:
+
+| Tab | Input |
+| --- | --- |
+| Draw | draw on the canvas |
+| Upload image | an image file of one line, such as one from `data/test_images/` |
+| Generate from digit folder | type a number or expression, and the image is generated from `data/symbol_folder/` |
+
+Open **Processing steps** to see the preprocessing steps, the bounding boxes from
+segmentation, and each predicted symbol with its confidence.
+
 ## Data
 
-Download the datasets, then build the two training datasets:
+Download the datasets, then build the training datasets:
 
 ```bash
 python src/download_data.py
@@ -23,6 +46,8 @@ python src/prepare_segmentation.py
 | `mnist` | 70,000 handwritten digits |
 | `math_symbols` | MNIST plus `( ) + - × ÷`, with handwritten `*` labelled as `×` |
 | `segmentation` | 22,000 synthetic one-line expressions with a bounding box for every symbol |
+| `symbol_folder` | 20 unseen test images of each symbol, for generating input images |
+| `test_images` | 21 test photos of digits, numbers and expressions, labelled in `labels.csv` |
 
 The `math_symbols` classifiers are also trained on the symbols cropped from the
 segmentation training set.
@@ -48,19 +73,15 @@ such as `resnet_aug_lr.pt`.
 
 ```bash
 python src/evaluate_classifier.py
+python src/evaluate_pipeline.py
 ```
 
-Writes to `results/evaluation/<dataset>/`:
-
-| File | Contents |
+| Script | Contents |
 | --- | --- |
-| `comparison.csv` | test accuracy, errors, parameters and training time per model |
-| `per_class.csv` | precision, recall and F1-score per class |
-| `confusion_matrix.png` | confusion matrix of the best model |
-| `learning_curves.png` | training loss and validation accuracy per epoch |
+| `evaluate_classifier.py` | test accuracy, per-class precision, recall and F1-score, confusion matrix and learning curves |
+| `evaluate_pipeline.py` | exact-match accuracy of the whole system on the test photos and synthetic lines, for each classifier |
 
-The Week 8 results, from before training on the cropped symbols, are kept in
-`results/evaluation/math_symbols_week8/`.
+Results are saved to `results/evaluation/`.
 
 ## Segmentation
 
@@ -131,5 +152,11 @@ on the 2,000 test canvases:
 
 Canvases with touching symbols are harder: `resnet` gets 71% of them perfect,
 against 90% of canvases with separate symbols.
+
+## Tests
+
+```bash
+pytest
+```
 
 Run every command from the project root.
