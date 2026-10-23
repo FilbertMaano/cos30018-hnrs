@@ -2,6 +2,7 @@
 
 data/*
 !data/test_images/
+!data/symbol_folder/
 
 __pycache__/
 *.pyc
