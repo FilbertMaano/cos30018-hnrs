@@ -1,4 +1,4 @@
-import torch.nn as nn
+from torch import nn
 
 import config
 
@@ -193,4 +193,181 @@ MODELS = {
     "lenet": LeNet5,
     "resnet": ResNet,
     "vgg": VGG,
+}
+
+
+# The segmentation models read a whole canvas (config.CANVAS_HEIGHT x
+# config.CANVAS_WIDTH) with one line of handwriting. For every column of pixels
+# they answer four questions, so the output is 4 x CANVAS_WIDTH:
+#   0  is this column inside a symbol?      (logit)
+#   1  does a new symbol start here?        (logit)
+#   2  where is the top of the symbol?      (y divided by the canvas height)
+#   3  where is the bottom of the symbol?   (y divided by the canvas height)
+# train_segmentation.py turns those four rows into one box per symbol.
+NUM_OUTPUTS = 4
+
+
+class ColumnHead(nn.Module):
+    """Reads the features of every column with 1D convolutions along the width.
+
+    Deciding where one symbol ends and the next begins needs to see past a
+    single column. The dilated convolutions give each column a view of about
+    53 pixels, wider than most symbols.
+
+    Shapes:  C x 256 -> 64 x 256 -> 64 x 256 -> 64 x 256 -> 4 x 256
+    """
+
+    def __init__(self, in_channels, hidden_size=64):
+        super().__init__()
+        self.layers = nn.Sequential(
+            nn.Conv1d(in_channels, hidden_size, kernel_size=5, padding=2),
+            nn.ReLU(),
+            # dilation spaces the kernel out, so it covers more width
+            nn.Conv1d(
+                hidden_size, hidden_size, kernel_size=9, padding=8, dilation=2
+            ),
+            nn.ReLU(),
+            nn.Conv1d(
+                hidden_size, hidden_size, kernel_size=9, padding=16, dilation=4
+            ),
+            nn.ReLU(),
+            nn.Conv1d(hidden_size, NUM_OUTPUTS, kernel_size=1),
+        )
+
+    def forward(self, x):
+        return self.layers(x)
+
+
+class SegMLP(nn.Module):
+    """A simple fully-connected network. No convolutions, no idea it's an image.
+
+    Every output column can see every pixel of the canvas, but it has to learn
+    each symbol position separately.
+    """
+
+    def __init__(self, hidden_size=256):
+        super().__init__()
+        self.flatten = nn.Flatten()
+        self.fc1 = nn.Linear(config.CANVAS_HEIGHT * config.CANVAS_WIDTH, hidden_size)
+        self.relu = nn.ReLU()
+        self.fc2 = nn.Linear(hidden_size, NUM_OUTPUTS * config.CANVAS_WIDTH)
+
+    def forward(self, x):
+        x = self.flatten(x)  # turns (batch, 1, 64, 256) into (batch, 16384)
+        x = self.relu(self.fc1(x))
+        return self.fc2(x).view(-1, NUM_OUTPUTS, config.CANVAS_WIDTH)
+
+
+class SegLeNet(nn.Module):
+    """The two convolution and pooling stages of LeNet-5, for segmentation.
+
+    The pooling only shrinks the height, so every column of the canvas keeps
+    its own features. The rows are then stacked into channels for the head.
+
+    Shapes:  1x64x256 -> conv1 (pad 2) 6x64x256 -> pool 6x32x256
+             -> conv2 (pad 2) 16x32x256 -> pool 16x16x256
+             -> stack rows 256x256 -> column head 4x256
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(1, 6, kernel_size=5, padding=2),
+            nn.ReLU(),
+            nn.AvgPool2d(kernel_size=(2, 1), stride=(2, 1)),
+            nn.Conv2d(6, 16, kernel_size=5, padding=2),
+            nn.ReLU(),
+            nn.AvgPool2d(kernel_size=(2, 1), stride=(2, 1)),
+        )
+        self.head = ColumnHead(16 * (config.CANVAS_HEIGHT // 4))
+
+    def forward(self, x):
+        x = self.features(x)
+        return self.head(x.flatten(1, 2))  # (batch, 16, 16, 256) -> (batch, 256, 256)
+
+
+class SegResNet(nn.Module):
+    """A small ResNet for segmentation, built from the same ResidualBlock.
+
+    The strides are (2, 1), so they halve the height but leave the width
+    alone. Without that, the boxes could not be placed to the pixel.
+
+    Shapes:  1x64x256 -> stem 16x32x256 -> stage1 16x32x256
+             -> stage2 32x16x256 -> stage3 64x8x256
+             -> stack rows 512x256 -> column head 4x256
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.stem = nn.Sequential(
+            nn.Conv2d(1, 16, kernel_size=3, stride=(2, 1), padding=1, bias=False),
+            nn.BatchNorm2d(16),
+            nn.ReLU(),
+        )
+        self.stages = nn.Sequential(
+            # stage 1, 32x256
+            ResidualBlock(16, 16),
+            # stage 2, stride (2, 1) halves the height to 16
+            ResidualBlock(16, 32, stride=(2, 1)),
+            ResidualBlock(32, 32),
+            # stage 3, halves it again to 8
+            ResidualBlock(32, 64, stride=(2, 1)),
+        )
+        self.head = ColumnHead(64 * (config.CANVAS_HEIGHT // 8))
+
+    def forward(self, x):
+        x = self.stages(self.stem(x))
+        return self.head(x.flatten(1, 2))  # (batch, 64, 8, 256) -> (batch, 512, 256)
+
+
+class SegVGG(nn.Module):
+    """A VGG-style CNN for segmentation.
+
+    The same blocks of 3x3 convolutions as VGG, with batch normalisation after
+    every convolution and dropout after every block. The pooling only shrinks
+    the height, the same as in SegLeNet.
+
+    Shapes:  1x64x256 -> block1 16x16x256 -> block2 32x8x256
+             -> block3 64x8x256 -> stack rows 512x256 -> column head 4x256
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.features = nn.Sequential(
+            # block 1, pool by 4 so the later blocks work on fewer rows
+            nn.Conv2d(1, 16, kernel_size=3, padding=1),
+            nn.BatchNorm2d(16),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=(4, 1), stride=(4, 1)),
+            nn.Dropout(0.25),
+            # block 2
+            nn.Conv2d(16, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(),
+            nn.Conv2d(32, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=(2, 1), stride=(2, 1)),
+            nn.Dropout(0.25),
+            # block 3
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.Conv2d(64, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.Dropout(0.25),
+        )
+        self.head = ColumnHead(64 * (config.CANVAS_HEIGHT // 8))
+
+    def forward(self, x):
+        x = self.features(x)
+        return self.head(x.flatten(1, 2))  # (batch, 64, 8, 256) -> (batch, 512, 256)
+
+
+SEGMENTATION_MODELS = {
+    "mlp": SegMLP,
+    "lenet": SegLeNet,
+    "resnet": SegResNet,
+    "vgg": SegVGG,
 }

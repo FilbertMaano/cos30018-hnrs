@@ -1,0 +1,5 @@
+model,params,epochs,accuracy,errors,seconds
+mlp_aug_lr,102544,20,0.9734,324,289
+lenet_aug_lr,62216,20,0.9928,88,474
+vgg_aug_lr,289392,20,0.9961,48,1095
+resnet_aug_lr,175360,20,0.9967,40,1086
